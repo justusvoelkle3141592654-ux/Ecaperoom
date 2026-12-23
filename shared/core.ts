@@ -22,7 +22,7 @@ export type Action =
   | { t: 'mini'; n: number; a: number } | { t: 'choice'; id: string; v: string }
   | { t: 'opt'; diff?: Diff; structure?: Structure; relax?: boolean }
   | { t: 'notes'; text: string } | { t: 'tick'; s: number } | { t: 'flag'; k: string }
-  | { t: 'leave' } | { t: 'level'; n: number } | { t: 'restart' };
+  | { t: 'leave' } | { t: 'ende'; v: string } | { t: 'level'; n: number } | { t: 'restart' };
 export interface Ev { e: string; id?: string; text?: string; n?: number; x?: any; who?: string }
 export interface Control { id: string; label: string; value?: string; buttons: { label: string; op: string; a?: any; off?: boolean }[] }
 export interface Ctx { s: GameState; ev: Ev[]; say(t: string): void; sfx(n: string): void; give(i: string): void; doc(i: string): void; has(i: string): boolean; drop(i: string): void }
@@ -152,6 +152,12 @@ export function reduce(old: GameState, a: Action): { s: GameState; ev: Ev[] } {
       s.levelsDone.push(s.level); s.fragments.push(L.fragment); s.unlocked = Math.max(s.unlocked, s.level + 1); coins(75);
       if (s.timeMode === 'challenge' && !s.expired) s.challengeWon.push(s.level);
       ev.push({ e: 'levelDone', n: s.level }); break;
+    case 'ende': { // Entscheidung am Kern; darf später anders getroffen werden
+      if (s.level !== 5 || !s.puzzles.h8?.solved || !/^[ABCD]$/.test(a.v) || (a.v === 'D' && s.secrets.length < 12)) break;
+      s.endings.push(a.v); s.decisions.ende = a.v;
+      if (!s.levelsDone.includes(5)) { s.levelsDone.push(5); s.fragments.push(L.fragment); coins(75); if (s.timeMode === 'challenge' && !s.expired) s.challengeWon.push(5); }
+      ev.push({ e: 'ende', text: a.v }); break;
+    }
     case 'level': if (a.n <= s.unlocked && levelOf(a.n)) { s.level = a.n; enter(s, a.n); s.expired = false; ev.push({ e: 'enter', n: a.n }); } break;
     case 'restart': { // Herausforderung: Level neu beginnen, Münzen und Tipps bleiben wie zu Levelbeginn
       for (const p of L.puzzles) { delete s.puzzles[p.id]; delete s.hints[p.id]; }

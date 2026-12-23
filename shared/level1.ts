@@ -7,7 +7,7 @@ export const TRAVEL: Record<string, number> = { Werft: 15, Gärten: 50, Konzerth
 export const TABLE: Record<string, string[]> = { Werft: ['07:40', '16:30'], Gärten: ['09:20', '13:10', '17:45'], Konzerthaus: ['10:30', '19:40'], Observatorium: ['14:10', '21:05'], Zentrum: ['08:15', '11:50', '12:35†', '15:05', '18:20'] };
 export const TIMES = ['08:15', '09:20', '11:50', '12:35', '14:10', '15:05', '18:20', '19:40'];
 export const SYMB = ['Muschel', 'Anker', 'Stern', 'Lampe', 'Fisch', 'Welle', 'Note', 'Krone'] as const;
-export const TAGS = [{ nr: 214, s: 1, o: 'H. Marwitz' }, { nr: 207, s: 2, o: 'H. Marwitz' }, { nr: 231, s: 5, o: 'E. Lindqvist' }, { nr: 219, s: 0, o: 'H. Marwitz' }, { nr: 222, s: 4, o: 'H. Marwitz' }, { nr: 240, s: 3, o: 'H. Marwitz' }, { nr: 203, s: 6, o: 'C. Voss' }];
+export const TAGS = [{ nr: 214, s: 1, o: 'H. Marwitz' }, { nr: 207, s: 2, o: 'H. Marwitz' }, { nr: 231, s: 5, o: 'E. Lund' }, { nr: 219, s: 0, o: 'H. Marwitz' }, { nr: 222, s: 4, o: 'H. Marwitz' }, { nr: 240, s: 3, o: 'H. Marwitz' }, { nr: 203, s: 6, o: 'C. Voss' }];
 const LOAD: Record<Diff, number[]> = { 0: [219, 207, 240], 1: [219, 207, 240, 214], 2: [219, 207, 240, 214], 3: [219, 207, 240, 214, 222], 4: [219, 207, 240, 214, 222] };
 export const loadOrder = (d: Diff) => LOAD[d];
 export const lockerCode = (d: Diff) => { const c = LOAD[d].map(n => TAGS.find(t => t.nr === n)!.s); return d === 4 ? c.reverse() : c; };
