@@ -215,7 +215,7 @@ const h8: PuzzleDef = {
       if (op === 'licht' && (a === 1 || a === 2)) { if (d.f.join() !== E5L[df].join()) { c.say('Die Lampe bleibt dunkel. Erst müssen die vier Splitter leuchten.'); return; } d.a.push(a); c.ev.push({ e: 'blink', n: a }); const z = E5A[df]; if (d.a.some((x: number, i: number) => x !== z[i])) { d.a = []; c.say('Der Kern versteht das nicht. Er wiederholt seine Frage: dreimal kurz, zweimal lang.'); c.sfx('deny'); return; } if (d.a.length === z.length) return true; }
     }
   },
-  onSolve(c) { c.say('Du hast geantwortet. Der Kern atmet ein, zum ersten Mal seit hundert Jahren, und überall in der Stadt geht Licht an.'); c.sfx('power'); },
+  onSolve(c) { c.say('Du hast geantwortet. Der Kern atmet ein, zum ersten Mal seit hundert Jahren, und überall in der Stadt geht Licht an.'); c.sfx('power'); c.s.flags.herz = true; c.ev.push({ e: 'transform' }); },
   controls(d, df) {
     const b = (label: string, op: string, a?: any) => ({ label, op, a }); const P0 = { id: 'ph', label: `Phase ${d.ph + 1} von 5`, value: PHASEN[d.ph], buttons: [] };
     if (d.ph === 0) return [P0, ...d.u.map((v: number, i: number) => ({ id: 'u' + i, label: 'Uhr ' + VIERTEL[i], value: `Minute ${v * 5}`, buttons: [] })), ...Z1H[df].map((h, i) => ({ id: 'h' + i, label: `Hebel ${i + 1}`, value: h.flatMap((x, j) => (x ? [`${VIERTEL[j]} ${x > 0 ? 'vor' : 'zurück'}`] : [])).join(', '), buttons: [b('5 Minuten vor', 'uhr', [i, 1]), b('5 Minuten zurück', 'uhr', [i, -1])] }))];
