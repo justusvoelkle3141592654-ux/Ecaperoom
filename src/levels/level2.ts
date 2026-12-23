@@ -11,6 +11,7 @@ export class Level2 extends Basis {
   start() { return { x: 0, z: 12.4, yaw: 0 }; }
   schritt(p: Vector3) { const r = Math.hypot(p.x, p.z); return Math.abs(p.x) < .9 && p.z > 1.2 && p.z < 4.4 ? 'step_marble' : r > 7.3 && Math.abs(p.x) > 1.3 ? 'step_carpet' : 'step_stone'; }
   aufbau() {
+    for (let i = 0; i < 6; i++) this.griff('cv_g5_' + i, .2); this.griff('bt_g7__pruefen', .3); // Mimosen am Topf, Riegel großzügig antippbar
     const w = this.w, o = w.ocean, sc = w.scene; w.daempfe(/^(marble|porcelain|ivory)\|/, .52); w.daempfe(/^stone\|/, .8); o.fish([[-24, 7, -6, 7], [22, 9, 8, 7], [0, 18, -8, 12], [-10, 15, 14, 9], [12, 14, -18, 9]], [.35, .8]); o.motes(w.q.dust, [13, 7, 13], [.7, .95, .8], .14, 5); for (let i = 0; i < 5; i++) { const a = i * 1.256 + .4; o.ray(V(Math.sin(a) * 6, 11.5, Math.cos(a) * 6), V(Math.sin(a + .3) * 8, .2, Math.cos(a + .3) * 8), .8, 2.1, .11); }
     const teich = MeshBuilder.CreateDisc('teich', { radius: 4, tessellation: 64 }, sc); teich.rotation.x = Math.PI / 2; teich.position.y = -.17; this.wasser(teich, 5); const b = MeshBuilder.CreateGround('kolk', { width: 7.9, height: 3.4 }, sc); b.position.set(0, -.35, -8.15); this.wasser(b, 4);
     this.sperren.push(w.boxBody(0, .6, -6.25, 2.4, 1.2, .2)); for (const [x, z] of [[-1.05, -8.1], [1.05, -8.1]]) w.boxBody(x, .7, z, .15, 1.4, 3.6); w.boxBody(0, -.09, -8.2, 2.2, .1, 3.6); w.boxBody(0, .6, -1.05, 1.6, 1.4, .3);

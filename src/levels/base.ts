@@ -15,7 +15,7 @@ export abstract class Basis implements LevelView {
   abstract start(): { x: number; z: number; yaw: number }; abstract aufbau(): void; abstract stand(s: GameState, snap: boolean): void;
   /** Verwandlung zum Zeitpunkt t (Sekunden); fertig = nach dem Laden. */ abstract wandel(t: number, dt: number, fertig: boolean): void;
   takt(_dt: number, _s: GameState): void {} treffer(_n: string, _s: GameState, _close: string | null): Hit | null | undefined { return undefined; } ereignis(_e: Ev, _s: GameState): void {} schritt(_p: Vector3): string { return 'step_stone'; }
-  build() { this.w.player.onStep = () => void audio.sfx(this.schritt(this.w.player.feet), undefined, .32, .92 + Math.random() * .16); this.aufbau(); }
+  build() { this.w.player.onStep = () => void audio.sfx(this.schritt(this.w.player.feet), undefined, .32, .92 + Math.random() * .16); this.aufbau(); this.greifbar(); }
   lit(s: GameState) { return !!s.puzzles[this.letztes]?.solved; }
   /** Zeichnet eine bedienbare Tafel. Flächen, die `zone` meldet, reagieren auf Klick und Antippen. */
   tafel(n: string, pid: string, w: number, h: number, key: any, draw: (g: C2, w: number, h: number, zone: ZoneFn) => void, em = .12, round = false) { const z: Zone[] = []; let neu = false; this.w.canvas('cv_' + n, w, h, typeof key === 'string' ? key : J(key), (g, a, b) => { neu = true; draw(g, a, b, (x, y, ww, hh, label, ac, alt) => z.push({ x, y, w: ww, h: hh, label, act: ac, alt })); }, em, round); if (neu) this.tafeln.set('cv_' + n, { w, h, pid, z }); }
@@ -49,6 +49,8 @@ export abstract class Basis implements LevelView {
   protected fertigText = 'Der Weg nach unten ist frei.';
   private vorn(n: any) { const q = n.rotationQuaternion; const v = new Vector3(0, 0, 1); return q ? v.applyRotationQuaternion(q) : v; }
   /** Unsichtbare, größere Trefferfläche um ein kleines Bedienteil. */
+  /** Kleine Tasten und Hebel bekommen eine größere unsichtbare Trefferfläche, die benachbarte Tasten nie überdeckt. */
+  private greifbar() { const L = [...this.w.nodes].filter(([n, k]) => n.startsWith('bt_') && !k.getChildMeshes().some(m => m.name === 'griff')).map(([n, k]) => { const b = k.getHierarchyBoundingVectors(); return { n, c: b.min.add(b.max).scale(.5), g: b.max.subtract(b.min).length() }; }).filter(x => Number.isFinite(x.g)); for (const a of L) { let d = .17; for (const b of L) if (b !== a) d = Math.min(d, Vector3.Distance(a.c, b.c) * .92); if (d > .05 && d > a.g * .75) this.griff(a.n, d); } }
   protected griff(n: string, d: number) { const k = this.w.node(n) as any; if (!k) return; const b = k.getHierarchyBoundingVectors(), m = MeshBuilder.CreateSphere('griff', { diameter: d, segments: 6 }, this.w.scene); m.position = b.min.add(b.max).scale(.5); m.setParent(k); m.visibility = 0; }
   // ---- Hilfen für bewegte Lichter und Teilchen
   protected leucht(n: string, c: [number, number, number], a = 1) { const m = new StandardMaterial(n, this.w.scene); m.disableLighting = true; m.emissiveColor = new Color3(...c); m.alpha = a; m.backFaceCulling = false; if (a < 1) m.alphaMode = 1; return m; }
