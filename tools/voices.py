@@ -1,9 +1,14 @@
 """Zerlegt lange Sprachaufnahmen an den Pausen in einzelne Zeilen (dynamische Zuordnung nach Textlänge) und schreibt MP3.
-Aufruf: python tools/voices.py  –  erwartet .cache/voice/<name>.wav und die Zeilen aus tools/voice-lines.ts"""
-import json, subprocess, wave, numpy as np, os, math
-L=json.loads(subprocess.run(['npx','tsx','tools/voice-lines.ts'],capture_output=True,text=True).stdout); arc=L['archiv']
-def pick(p): return [x for x in arc if x[0].startswith(p)]
-JOBS=[('archiv',pick('archiv_'),''),('erz_a',pick('intro1'),''),('erz_b',pick('outro1'),''),('anton',L['anton'],'alt'),('ilse',L['ilse'],'alt'),('jonas',L['jonas'],'hoch'),('helene',L['helene'],'alt')]
+Aufruf: python tools/voices.py LEVEL  –  erwartet .cache/voice/<name>.wav und die Zeilen aus tools/voice-lines.ts"""
+import sys, json, subprocess, wave, numpy as np, os, math
+NR=int(sys.argv[1])
+L=json.loads(subprocess.run(['npx','tsx','tools/voice-lines.ts',str(NR)],capture_output=True,text=True).stdout); ALLE={i:t for v in L.values() for i,t in v}
+# Auftragsliste .cache/voice/jobs<N>.json: [[wav-datei, [ids oder "präfix*"], klang], …]
+def ids(l):
+    r=[]
+    for x in l: r+=[k for k in ALLE if k.startswith(x[:-1])] if x.endswith('*') else [x]
+    return r
+JOBS=[(n,[(i,ALLE[i]) for i in ids(l)],fx) for n,l,fx in json.load(open(f'.cache/voice/jobs{NR}.json'))]
 out='public/assets/audio/voice'; os.makedirs(out,exist_ok=True)
 FX={'':'highpass=f=70','hoch':'asetrate=24000*1.09,aresample=24000,atempo=0.94,highpass=f=90','walze':'highpass=f=260,lowpass=f=3600,acompressor=threshold=0.1:ratio=5,volume=1.2'}
 for name,lines,fx in JOBS:

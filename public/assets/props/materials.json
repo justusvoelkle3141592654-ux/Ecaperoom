@@ -642,5 +642,509 @@
 "nor": "round_wooden_table_01_nor_gl_1k.webp",
 "alpha": "OPAQUE",
 "two": true
+},
+"anthurium_botany_01": {
+"diff": "anthurium_botany_01_diff_1k.webp",
+"arm": "anthurium_botany_01_arm_1k.webp",
+"nor": "anthurium_botany_01_nor_gl_1k.webp",
+"alpha": "MASK",
+"two": true,
+"metallicFactor": 0
+},
+"shrub_03": {
+"diff": "shrub_03_diff_1k.webp",
+"arm": "shrub_03_arm_1k.webp",
+"nor": "shrub_03_nor_gl_1k.webp",
+"alpha": "MASK",
+"two": true,
+"metallicFactor": 0
+},
+"shrub_sorrel_01": {
+"diff": "shrub_sorrel_01_diff_1k.webp",
+"arm": "shrub_sorrel_01_arm_1k.webp",
+"nor": "shrub_sorrel_01_nor_gl_1k.webp",
+"alpha": "MASK",
+"two": true,
+"metallicFactor": 0
+},
+"flower_empodium": {
+"diff": "flower_empodium_diff_1k.webp",
+"arm": "flower_empodium_arm_1k.webp",
+"nor": "flower_empodium_nor_gl_1k.webp",
+"alpha": "BLEND",
+"two": true,
+"metallicFactor": 0
+},
+"planter_box_01": {
+"diff": "planter_box_01_diff_1k.webp",
+"arm": "planter_box_01_arm_1k.webp",
+"nor": "planter_box_01_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true
+},
+"planter_pot_clay": {
+"diff": "planter_pot_clay_diff_1k.webp",
+"arm": "planter_pot_clay_arm_1k.webp",
+"nor": "planter_pot_clay_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true,
+"metallicFactor": 0
+},
+"ceramic_pot": {
+"diff": "ceramic_pot_diff_1k.webp",
+"arm": "ceramic_pot_arm_1k.webp",
+"nor": "ceramic_pot_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true
+},
+"watering_can_metal_01": {
+"diff": "watering_can_metal_01_diff_1k.webp",
+"arm": "watering_can_metal_01_arm_1k.webp",
+"nor": "watering_can_metal_01_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true
+},
+"wicker_basket_01": {
+"diff": "wicker_basket_01_diff_1k.webp",
+"arm": "wicker_basket_01_arm_1k.webp",
+"nor": "wicker_basket_01_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true
+},
+"pachira_aquatica_01_bark": {
+"diff": "pachira_aquatica_01_bark_diff_1k.webp",
+"arm": "pachira_aquatica_01_bark_arm_1k.webp",
+"nor": "pachira_aquatica_01_bark_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true,
+"metallicFactor": 0
+},
+"pachira_aquatica_01_leaves": {
+"diff": "pachira_aquatica_01_leaves_diff_1k.webp",
+"arm": "pachira_aquatica_01_leaves_arm_1k.webp",
+"nor": "pachira_aquatica_01_leaves_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true,
+"metallicFactor": 0
+},
+"rock_07": {
+"diff": "rock_07_diff_1k.webp",
+"arm": "rock_07_arm_1k.webp",
+"nor": "rock_07_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true,
+"metallicFactor": 0
+},
+"rock_09": {
+"diff": "rock_09_diff_1k.webp",
+"arm": "rock_09_arm_1k.webp",
+"nor": "rock_09_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true,
+"metallicFactor": 0
+},
+"rock_face_01": {
+"diff": "rock_face_01_diff_1k.webp",
+"arm": "rock_face_01_arm_1k.webp",
+"nor": "rock_face_01_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true,
+"metallicFactor": 0
+},
+"weed_plant_02": {
+"diff": "weed_plant_02_diff_1k.webp",
+"arm": "weed_plant_02_arm_1k.webp",
+"nor": "weed_plant_02_nor_gl_1k.webp",
+"alpha": "MASK",
+"two": true,
+"metallicFactor": 0
+},
+"potted_plant_04": {
+"diff": "potted_plant_04_diff_1k.webp",
+"arm": "potted_plant_04_arm_1k.webp",
+"nor": "potted_plant_04_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true,
+"metallicFactor": 0
+},
+"garden_gloves_01": {
+"diff": "garden_gloves_01_diff_1k.webp",
+"arm": "garden_gloves_01_arm_1k.webp",
+"nor": "garden_gloves_01_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true,
+"metallicFactor": 0
+},
+"trowel_01": {
+"diff": "trowel_01_diff_1k.webp",
+"arm": "trowel_01_arm_1k.webp",
+"nor": "trowel_01_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true
+},
+"wooden_stool_01": {
+"diff": "wooden_stool_01_diff_1k.webp",
+"arm": "wooden_stool_01_rough_1k.webp",
+"nor": "wooden_stool_01_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true,
+"metallicFactor": 0
+},
+"wooden_bucket_01": {
+"diff": "wooden_bucket_01_diff_1k.webp",
+"arm": "wooden_bucket_01_arm_1k.webp",
+"nor": "wooden_bucket_01_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true
+},
+"vintage_microscope": {
+"diff": "vintage_microscope_diff_1k.webp",
+"arm": "vintage_microscope_arm_1k.webp",
+"nor": "vintage_microscope_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true
+},
+"vintage_microscope_glass": {
+"diff": "vintage_microscope_diff_1k.webp",
+"arm": "vintage_microscope_arm_1k.webp",
+"nor": "vintage_microscope_nor_gl_1k.webp",
+"alpha": "BLEND",
+"two": true
+},
+"Ukulele_01": {
+"diff": "Ukulele_01_diff_1k.webp",
+"arm": "Ukulele_01_arm_1k.webp",
+"nor": "Ukulele_01_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true
+},
+"throw_pillows_01": {
+"diff": "throw_pillows_01_diff_1k.webp",
+"arm": "throw_pillows_01_rough_1k.webp",
+"nor": "throw_pillows_01_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true,
+"metallicFactor": 0
+},
+"ornate_mirror_01": {
+"diff": "ornate_mirror_01_diff_1k.webp",
+"arm": "ornate_mirror_01_arm_1k.webp",
+"nor": "ornate_mirror_01_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true
+},
+"brass_goblets_01": {
+"diff": "brass_goblet_01_diff_1k.webp",
+"arm": "brass_goblet_01_arm_1k.webp",
+"nor": "brass_goblet_01_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true
+},
+"brass_goblets_02": {
+"diff": "brass_goblet_02_diff_1k.webp",
+"arm": "brass_goblet_02_arm_1k.webp",
+"nor": "brass_goblet_02_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true
+},
+"brass_goblets_03": {
+"diff": "brass_goblet_03_diff_1k.webp",
+"arm": "brass_goblet_03_arm_1k.webp",
+"nor": "brass_goblet_03_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true
+},
+"Ottoman_01": {
+"diff": "Ottoman_01_diff_1k.webp",
+"arm": "Ottoman_01_arm_1k.webp",
+"nor": "Ottoman_01_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true
+},
+"GothicCommode_01": {
+"diff": "GothicCommode_01_diff_1k.webp",
+"arm": "GothicCommode_01_arm_1k.webp",
+"nor": "GothicCommode_01_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true
+},
+"chess_set_pieces_white": {
+"diff": "chess_set_pieces_white_diff_1k.webp",
+"arm": "chess_set_pieces_white_arm_1k.webp",
+"nor": "chess_set_pieces_white_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true,
+"metallicFactor": 0
+},
+"chess_set_board": {
+"diff": "chess_set_board_diff_1k.webp",
+"arm": "chess_set_board_arm_1k.webp",
+"nor": "chess_set_board_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true,
+"metallicFactor": 0
+},
+"chess_set_pieces_black": {
+"diff": "chess_set_pieces_black_diff_1k.webp",
+"arm": "chess_set_pieces_black_arm_1k.webp",
+"nor": "chess_set_pieces_black_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true,
+"metallicFactor": 0
+},
+"binoculars": {
+"diff": "binoculars_diff_1k.webp",
+"arm": "binoculars_arm_1k.webp",
+"nor": "binoculars_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true
+},
+"binoculars_glass": {
+"diff": "binoculars_diff_1k.webp",
+"arm": "binoculars_arm_1k.webp",
+"nor": "binoculars_nor_gl_1k.webp",
+"alpha": "BLEND",
+"two": true
+},
+"lambis_shell": {
+"diff": "lambis_shell_diff_1k.webp",
+"arm": "lambis_shell_arm_1k.webp",
+"nor": "lambis_shell_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true
+},
+"gothic_statue": {
+"diff": "gothic_statue_diff_1k.webp",
+"arm": "gothic_statue_arm_1k.webp",
+"nor": "gothic_statue_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true,
+"metallicFactor": 0
+},
+"standing_chalkboard_01_frame": {
+"diff": "standing_chalkboard_01_frame_diff_1k.webp",
+"arm": "standing_chalkboard_01_frame_arm_1k.webp",
+"nor": "standing_chalkboard_01_frame_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true
+},
+"standing_chalkboard_01_board": {
+"diff": "standing_chalkboard_01_board_diff_1k.webp",
+"arm": "standing_chalkboard_01_board_arm_1k.webp",
+"nor": "standing_chalkboard_01_board_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true
+},
+"moon_rock_01": {
+"diff": "moon_rock_01_diff_1k.webp",
+"arm": "moon_rock_01_arm_1k.webp",
+"nor": "moon_rock_01_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true,
+"metallicFactor": 0
+},
+"moon_rock_04": {
+"diff": "moon_rock_04_diff_1k.webp",
+"arm": "moon_rock_04_arm_1k.webp",
+"nor": "moon_rock_04_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true,
+"metallicFactor": 0
+},
+"vintage_pocket_watch_glass": {
+"alpha": "BLEND",
+"two": true,
+"col": [
+0.054208770394325256,
+0.054208770394325256,
+0.054208770394325256,
+0.25
+],
+"metallicFactor": 0,
+"roughnessFactor": 0
+},
+"vintage_pocket_watch": {
+"diff": "vintage_pocket_watch_diff_1k.webp",
+"arm": "vintage_pocket_watch_arm_1k.webp",
+"nor": "vintage_pocket_watch_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true
+},
+"vintage_pocket_watch_hands": {
+"alpha": "OPAQUE",
+"two": true,
+"col": [
+0.0027674539014697075,
+0.0027674539014697075,
+0.0027674539014697075,
+1
+],
+"metallicFactor": 0,
+"roughnessFactor": 0.2818181812763214
+},
+"lion_head": {
+"diff": "lion_head_diff_1k.webp",
+"arm": "lion_head_arm_1k.webp",
+"nor": "lion_head_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true
+},
+"horse_statue_01": {
+"diff": "horse_statue_01_diff_1k.webp",
+"arm": "horse_statue_01_arm_1k.webp",
+"nor": "horse_statue_01_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true,
+"metallicFactor": 0
+},
+"horse_statue_01_base": {
+"diff": "horse_statue_01_diff_1k.webp",
+"arm": "horse_statue_01_arm_1k.webp",
+"nor": "horse_statue_01_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true,
+"metallicFactor": 0
+},
+"dutch_ship_medium_rigging": {
+"diff": "dutch_ship_medium_rigging_diff_1k.webp",
+"arm": "dutch_ship_medium_rigging_arm_1k.webp",
+"nor": "dutch_ship_medium_rigging_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true
+},
+"dutch_ship_medium_hull": {
+"diff": "dutch_ship_medium_hull_diff_1k.webp",
+"arm": "dutch_ship_medium_hull_arm_1k.webp",
+"nor": "dutch_ship_medium_hull_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true
+},
+"dutch_ship_medium_sails": {
+"diff": "dutch_ship_medium_sails_diff_1k.webp",
+"arm": "dutch_ship_medium_sails_arm_1k.webp",
+"nor": "dutch_ship_medium_sails_nor_gl_1k.webp",
+"alpha": "MASK",
+"two": true,
+"metallicFactor": 0
+},
+"filmstrip_projector_8mm": {
+"diff": "filmstrip_projector_8mm_diff_1k.webp",
+"arm": "filmstrip_projector_8mm_arm_1k.webp",
+"nor": "filmstrip_projector_8mm_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true
+},
+"filmstrip_projector_8mm_film": {
+"diff": "filmstrip_projector_8mm_diff_1k.webp",
+"arm": "filmstrip_projector_8mm_arm_1k.webp",
+"nor": "filmstrip_projector_8mm_nor_gl_1k.webp",
+"alpha": "BLEND",
+"two": true
+},
+"projector_screen_frame": {
+"diff": "projector_screen_frame_diff_1k.webp",
+"arm": "projector_screen_frame_arm_1k.webp",
+"nor": "projector_screen_frame_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true
+},
+"projector_screen": {
+"diff": "projector_screen_diff_1k.webp",
+"arm": "projector_screen_arm_1k.webp",
+"nor": "projector_screen_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true
+},
+"binder_notebook": {
+"diff": "binder_notebook_diff_1k.webp",
+"arm": "binder_notebook_arm_1k.webp",
+"nor": "binder_notebook_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true
+},
+"WoodenTable_03": {
+"diff": "WoodenTable_03_diff_1k.webp",
+"arm": "WoodenTable_03_arm_1k.webp",
+"nor": "WoodenTable_03_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true
+},
+"vintage_video_camera": {
+"diff": "vintage_video_camera_diff_1k.webp",
+"arm": "vintage_video_camera_arm_1k.webp",
+"nor": "vintage_video_camera_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true
+},
+"vintage_video_camera_glass": {
+"diff": "vintage_video_camera_diff_1k.webp",
+"arm": "vintage_video_camera_arm_1k.webp",
+"nor": "vintage_video_camera_nor_gl_1k.webp",
+"alpha": "BLEND",
+"two": true
+},
+"gothic_coffee_table": {
+"diff": "gothic_coffee_table_diff_1k.webp",
+"arm": "gothic_coffee_table_arm_1k.webp",
+"nor": "gothic_coffee_table_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true,
+"metallicFactor": 0
+},
+"concrete_cat_statue": {
+"diff": "concrete_cat_statue_diff_1k.webp",
+"arm": "concrete_cat_statue_arm_1k.webp",
+"nor": "concrete_cat_statue_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true
+},
+"wooden_display_shelves_01": {
+"diff": "wooden_display_shelves_01_diff_1k.webp",
+"arm": "wooden_display_shelves_01_arm_1k.webp",
+"nor": "wooden_display_shelves_01_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true
+},
+"brass_diya_lantern": {
+"diff": "brass_diya_lantern_diff_1k.webp",
+"arm": "brass_diya_lantern_arm_1k.webp",
+"nor": "brass_diya_lantern_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true
+},
+"brass_diya_lantern_glass": {
+"diff": "brass_diya_lantern_diff_1k.webp",
+"arm": "brass_diya_lantern_arm_1k.webp",
+"nor": "brass_diya_lantern_nor_gl_1k.webp",
+"alpha": "BLEND",
+"two": true
+},
+"brass_diya_lantern_flame": {
+"diff": "brass_diya_lantern_diff_1k.webp",
+"arm": "brass_diya_lantern_arm_1k.webp",
+"nor": "brass_diya_lantern_nor_gl_1k.webp",
+"alpha": "BLEND",
+"two": true
+},
+"wooden_ladder": {
+"diff": "wooden_ladder_diff_1k.webp",
+"arm": "wooden_ladder_arm_1k.webp",
+"nor": "wooden_ladder_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true
+},
+"antique_ceramic_vase_01": {
+"diff": "antique_ceramic_vase_01_diff_1k.webp",
+"arm": "antique_ceramic_vase_01_arm_1k.webp",
+"nor": "antique_ceramic_vase_01_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true
+},
+"bronze_shark_statue": {
+"diff": "bronze_shark_statue_diff_1k.webp",
+"arm": "bronze_shark_statue_arm_1k.webp",
+"nor": "bronze_shark_statue_nor_gl_1k.webp",
+"alpha": "OPAQUE",
+"two": true
 }
 }

@@ -6,7 +6,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 C = os.path.join(ROOT, '.cache/ph'); A = os.path.join(ROOT, 'public/assets')
 TEX = """marble_01 granite_tile_03 rosewood_veneer1 lacquered_cherry_wood white_plaster_02 metal_plate_02
 blue_metal_plate green_metal_rust brown_leather velour_velvet old_wooden_floor_02 interior_tiles
-large_floor_tiles_02 seaworn_stone_tiles rust_coarse_01 floor_tiles_06 wood_table_worn long_white_tiles""".split()
+large_floor_tiles_02 seaworn_stone_tiles rust_coarse_01 floor_tiles_06 wood_table_worn long_white_tiles
+leafy_grass mossy_rock palm_tree_bark slate_floor_02 herringbone_parquet quatrefoil_jacquard_fabric marble_mosaic_tiles coral_ground_02 old_mosaic_floor marble_tiles rock_face_03""".split()
 MODELS = """ArmChair_01 Sofa_01 Chandelier_02 Chandelier_03 lantern_chandelier_01 vintage_suitcase mantel_clock_01
 vintage_grandfather_clock_01 potted_plant_01 potted_plant_02 vintage_cabinet_01 vintage_wooden_drawer_01
 vintage_radio_transceiver bronze_whale_statue bronze_ray_statue hand_truck painted_wooden_bench brass_vase_01 WoodenTable_01
@@ -14,7 +15,12 @@ industrial_wall_sconce vintage_oil_lamp industrial_pipe_lamp wooden_bookshelf_wo
 wooden_crate_01 wooden_crate_02 Barrel_01 metal_toolbox pipe_wrench adjustable_wrench cross_pein_hammer screwdrivers_02
 small_oil_can_01 Megaphone_01 tea_set_01 fancy_picture_frame_01 hanging_picture_frame_01 decorative_book_set_01
 book_encyclopedia_set_01 vintage_telephone_wall_clock seadogs_compass magnifying_glass_01 side_table_01 dining_chair_02
-marble_bust_01 brass_candleholders fern_02 calathea_orbifolia_01 Camera_01 treasure_chest wine_barrel_01 round_wooden_table_01""".split()
+marble_bust_01 brass_candleholders fern_02 calathea_orbifolia_01 Camera_01 treasure_chest wine_barrel_01 round_wooden_table_01
+anthurium_botany_01 shrub_03 shrub_sorrel_01 flower_empodium planter_box_01 planter_pot_clay ceramic_pot watering_can_metal_01 wicker_basket_01
+pachira_aquatica_01 rock_07 rock_09 rock_face_01 weed_plant_02 potted_plant_04 garden_gloves_01 trowel_01 wooden_stool_01 wooden_bucket_01 vintage_microscope
+Ukulele_01 throw_pillows_01 ornate_mirror_01 brass_goblets Ottoman_01 GothicCommode_01 chess_set binoculars lambis_shell gothic_statue standing_chalkboard_01
+moon_rock_01 moon_rock_04 vintage_pocket_watch lion_head horse_statue_01 dutch_ship_medium filmstrip_projector_8mm projector_screen binder_notebook WoodenTable_03
+vintage_video_camera gothic_coffee_table concrete_cat_statue wooden_display_shelves_01 brass_diya_lantern wooden_ladder antique_ceramic_vase_01 bronze_shark_statue""".split()
 def get(u, p=None):
     if p and os.path.exists(p): return
     r = urllib.request.Request(u, headers={'User-Agent': 'asset-fetch/1.0'})

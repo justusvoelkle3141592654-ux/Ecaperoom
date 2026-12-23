@@ -1,5 +1,5 @@
 import { register, mod, rng, type PuzzleDef, type Diff, type GameState, type Ctx, type Action } from './core';
-import { docs1, intro1, outro1 } from './content1';
+import { docs1, intro1, outro1, ARCHIV, CHOICE1 } from './content1';
 
 // ---------------------------------------------------------------- gemeinsame Daten (auch für die 3D-Darstellung)
 export const DEST = ['Werft', 'Gärten', 'Konzerthaus', 'Observatorium', 'Zentrum'] as const;
@@ -147,7 +147,7 @@ const p4: PuzzleDef = {
 };
 
 const p3: PuzzleDef = {
-  id: 'p3', level: 1, name: 'Das fehlende Zahnrad', place: 'Uhrmacherwerkstatt', view: 'p3', coins: 30, needs: [],
+  id: 'p3', level: 1, name: 'Das fehlende Zahnrad', place: 'Uhrmacherwerkstatt', view: 'p3', coins: 30, needs: ['p4'],
   goal: 'Setze das Uhrwerk der Stationsuhren instand.', learn: 'Drehrichtung und Übersetzung: Zwischenräder kehren die Richtung um, das Zähneverhältnis bestimmt das Tempo.',
   init: d => ({ slots: Object.fromEntries(pegsFor(d).map(p => [p, d === 0 && p === 'F' ? 'gear36' : null])), fixed: d === 0 ? ['F'] : [], runs: 0, last: null }),
   op(d, op, a, c, diff) {
@@ -268,6 +268,7 @@ const p8: PuzzleDef = {
     }
     if (op === 'reset') { d.order = []; c.sfx('click'); }
   },
+  onReset(d, c) { if (d.ticket) { const k = c.s.archive.indexOf('ticket'); if (k >= 0) c.s.archive.splice(k, 1); if (!c.s.inv.includes('ticket')) c.s.inv.push('ticket'); } },
   onSolve(c) { c.s.flags.lift = true; c.ev.push({ e: 'transform' }); },
   controls: d => [{ id: 'ticket', label: 'Kartenschlitz', value: d.ticket ? 'Fahrkarte liegt ein' : 'leer', buttons: d.ticket ? [] : [{ label: 'Fahrkarte einlegen', op: 'ticket' }] }, { id: 't', label: 'Pultuhr', value: `${hhmm(d.t)} Uhr`, buttons: [{ label: '−1 h', op: 'time', a: -60 }, { label: '−5 min', op: 'time', a: -5 }, { label: '+5 min', op: 'time', a: 5 }, { label: '+1 h', op: 'time', a: 60 }] }, { id: 'dest', label: 'Zielscheibe', value: DEST[d.dest], buttons: [{ label: 'Weiterdrehen', op: 'dest' }] }, ...LEVERS.map((n, i) => ({ id: 'l' + i, label: `Hebel „${n}“`, value: d.order.includes(i) ? `gezogen (${d.order.indexOf(i) + 1}.)` : 'oben', buttons: d.order.includes(i) ? [] : [{ label: 'Ziehen', op: 'lever', a: i }] })), { id: 'reset', label: 'Hebel', buttons: [{ label: 'Alle zurückstellen', op: 'reset' }] }],
   hints: d => ['Lege die Fahrkarte ein. Die Dienstvorschrift am Rosenfenster beschreibt auch, wie der Aufzug gestartet wird.', `Die Pultuhr braucht ${d === 4 ? 'die Ankunftszeit: Empfangszeit plus Fahrzeit ins Zentrum (Anzeigetafel)' : 'die Zeit der Empfangsuhr im Augenblick der Stille'}. Die Zielscheibe steht auf dem Ziel deiner Fahrkarte. Reihenfolge der Hebel: Druck zuerst, Fahrt zuletzt.`, `Pultuhr ${hhmm(consoleTime(d))}, Zielscheibe Zentrum, Hebel: Druck, Licht, Uhr, Fahrt.`],
@@ -278,7 +279,8 @@ const p8: PuzzleDef = {
 const done = (s: GameState, i: string) => !!s.puzzles[i]?.solved;
 const guided = (s: GameState, i: string) => s.structure !== 'guided' || done(s, i);
 register({
-  n: 1, key: 'level1', name: 'Die vergessene Empfangshalle', sub: 'Level 1', intro: intro1, outro: outro1, fragment: 'zeit', goal: 'Die Empfangsstation reaktivieren und den Zentralaufzug starten.',
+  n: 1, key: 'level1', name: 'Die vergessene Empfangshalle', sub: 'Level 1', intro: intro1, outro: outro1, fragment: 'zeit', goal: 'Die Empfangsstation reaktivieren und den Zentralaufzug starten.', voice: ARCHIV, choice: CHOICE1, music: 'empfang',
+  rooms: { p4: 'west_s', gepaeck: 'west_s', regal: 'west_s', r_west_s: 'west_s', p3: 'west_n', bench: 'west_n', kommode: 'west_n', r_west_n: 'west_n', p5: 'east_s', schalter: 'east_s', r_east_s: 'east_s', p6: 'east_n', plan: 'east_n', r_east_n: 'east_n' },
   puzzles: [p1, p2, p3, p4, p5, p6, p7, p8], docs: docs1,
   items: [
     { id: 'ticket', level: 1, name: 'Fahrkarte ins Zentrum', text: 'Einfache Fahrt, frisch gelocht. Das Papier ist hundert Jahre alt, die Tinte noch feucht.', model: 'card', scale: 6 },

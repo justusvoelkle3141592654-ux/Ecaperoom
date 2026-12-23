@@ -42,8 +42,10 @@ export function ticketCard(g: C2, w: number, h: number, a: string[], rows: numbe
   paper(g, w, h, '#dcc391'); g.strokeStyle = '#6b1f14'; g.lineWidth = w * .012; g.strokeRect(w * .05, w * .05, w * .9, h - w * .1); g.fillStyle = '#4a150d'; g.textAlign = 'center'; g.font = `${w * .13}px ${HEAD}`; g.fillText('ABYSSIA', w / 2, h * .12); g.fillStyle = '#2b1c0c'; g.font = `${w * .055}px ${TXT}`; g.fillText('Fahrtziel', w / 2, h * .19); g.font = `${w * .1}px ${TXT}`; g.fillText(a[0], w / 2, h * .255); g.font = `${w * .055}px ${TXT}`; g.fillText('Abfahrt', w / 2, h * .33); g.font = `${w * .11}px ${TYPE}`; g.fillText(a[1] + ' Uhr', w / 2, h * .40); g.font = `${w * .075}px ${TXT}`; g.fillText(a[2], w / 2, h * .475);
   const R = a[3].split(',').slice(0, rows); R.forEach((r, i) => [...r].forEach((x, k) => { const cx = w * (.3 + k * .2), cy = h * (.57 + i * .105); g.beginPath(); g.arc(cx, cy, w * .055, 0, 7); g.fillStyle = x === '1' ? '#0a0a0c' : 'rgba(90,60,20,.12)'; g.fill(); g.strokeStyle = '#6b4a22'; g.lineWidth = 2; g.stroke(); }));
 }
+/** Bilder der weiteren Level: Name → [Breite, Höhe, Zeichnen]. */
+export const BILDER: Record<string, [number, number, (g: C2, w: number, h: number, d: Diff, a: string[]) => void]> = {};
 export function docCanvas(draw: string, d: Diff): HTMLCanvasElement | null {
-  const c = document.createElement('canvas'), g = c.getContext('2d')!; const [k, ...a] = draw.split(':');
+  const c = document.createElement('canvas'), g = c.getContext('2d')!; const [k, ...a] = draw.split(':'); if (BILDER[k]) { const [bw, bh, f] = BILDER[k]; c.width = bw; c.height = bh; f(g, bw, bh, d, a); return c; }
   if (k === 'karte') { c.width = 520; c.height = 830; ticketCard(g, 520, 830, [a[0], a[1] + ':' + a[2], a[3], a[4]], [1, 2, 3, 3, 4][d]); return c; }
   if (k === 'druck') {
     const p = PRESS[d]; c.width = 900; c.height = 640; paper(g, 900, 640, '#b9cdd0'); g.strokeStyle = 'rgba(20,60,90,.2)'; g.lineWidth = 1; for (let i = 0; i < 900; i += 30) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 640); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(900, i); g.stroke(); }

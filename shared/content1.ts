@@ -58,7 +58,7 @@ export const ARCHIV: Record<string, string> = {
   p7: 'Sie haben geantwortet. Verzeihen Sie, ich brauche einen Moment.', p8: 'Treten Sie bitte zurück und sehen Sie nach oben.',
   wahl1: 'Darf ich Sie etwas fragen? Warum sind Sie dem Licht gefolgt?',
 };
-export const CHOICE1 = { id: 'warum', q: 'Warum sind Sie dem Licht gefolgt?', opts: [
+export const CHOICE1 = { after: 'p4', id: 'warum', q: 'Warum sind Sie dem Licht gefolgt?', opts: [
   { v: 'wissen', label: 'Ich will verstehen, was hier geschehen ist.', re: 'Dann werden Sie viel lesen. Wir haben alles aufgeschrieben.' },
   { v: 'natur', label: 'Hier unten lebt etwas. Das wollte ich sehen.', re: 'Dann freuen Sie sich auf die Gärten. Sie haben hundert Jahre lang allein weitergemacht.' },
   { v: 'menschen', label: 'Jemand hat gerufen. Da antwortet man.', re: 'Genau darauf hatte sie gehofft.' }] };

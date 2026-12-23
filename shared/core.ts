@@ -49,6 +49,7 @@ export interface LevelDef {
   pickups: Record<string, { item?: string; doc?: string; cond?: (s: GameState) => boolean; text?: string }>;
   doors: { id: string; name: string; open: (s: GameState) => boolean; why: string }[];
   objective(s: GameState): string;
+  voice?: Record<string, string>; choice?: { after: string; id: string; q: string; opts: { v: string; label: string; re: string }[] }; music?: string; rooms?: Record<string, string>;
 }
 export const LEVELS: LevelDef[] = [];
 export const P: Record<string, PuzzleDef> = {}; export const ITEMS: Record<string, ItemDef> = {}; export const DOCS: Record<string, DocDef> = {}; export const SECRETS: Record<string, SecretDef> = {};

@@ -1,2 +1,2 @@
 import './level1';
-export {};
+import './level2';
