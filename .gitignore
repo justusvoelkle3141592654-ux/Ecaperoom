@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.cache/
+server/data/
+*.blend
+*.blend1
+__pycache__/
+*.zip
