@@ -311,14 +311,14 @@ def archiv():
     # H3: Kupferbuch Südwand
     with at(mx, -AY, 0, rz=180):
         with group('VC', 'archiv'):
-            box(4.6, .7, .7, 0, -.35, 0, 'mahogany', .02); box(4.7, .78, .06, 0, -.38, .7, 'marble', .015)
-            with at(0, -.42, .76, rx=-18): box(3.9, .1, 1.7, 0, .1, 0, 'copper', .03); [box(1.86, .05, 1.6, s*.95, .035, .05, 'ivory', .01) for s in (-1, 1)]
+            box(4.6, 1.0, .7, 0, -.5, 0, 'mahogany', .02); box(4.7, 1.08, .06, 0, -.53, .7, 'marble', .015)
+            with at(0, -.74, .76, rx=-15): box(3.9, .1, 1.7, 0, .1, 0, 'copper', .03); [box(1.86, .05, 1.6, s*.95, .035, .05, 'ivory', .01) for s in (-1, 1)]
             for sx in (-1, 1): lathe([(.1, 0), (.12, .05), (.05, .12), (.04, .8), (.09, .9)], sx*2.15, -.4, .76, 'gold', 18)
-        with at(0, -.42, .76, rx=-18): rahmen('h3', 3.5, 1.4, 0, 0, .86, 'copper', .025, .03)
+        with at(0, -.74, .76, rx=-15): rahmen('h3', 3.5, 1.4, 0, 0, .86, 'copper', .025, .03)
         for sx in (-1, 1):
             with group('VC', 'archiv'): lathe([(0, 0), (.09, .02), (.11, .12), (.07, .22), (0, .24)], sx*2.15, -.4, 1.66, 'bulb', 16)
             lamp(sx*2.0, -.8, 1.9, 34, GOLD, .08, .5)
-        view('h3', 'Die mechanische Chronik', (0, -2.3, 1.95), (0, -.2, 1.5)); collider(4.7, .9, 2.4, 0, -.42, 0)
+        view('h3', 'Die mechanische Chronik', (0, -2.75, 1.95), (0, -.5, 1.55)); collider(4.7, 1.12, 2.4, 0, -.56, 0)
         with group('VC', 'archiv'): box(.5, .03, .6, 2.62, -.03, 1.4, 'mahogany', .01)
         with part('doc_chroniknotiz', 2.62, -.05, 1.7): quad(.38, .48, mat='canvas_paper')
     with at(AX1-1.95, AY, 0): bilderrahmen('kalender', .72, .9, .0, 1.75) if False else None
@@ -384,8 +384,8 @@ def kabinett5():
                 for z in (.08, .3, .52): box(.42, .02, .19, sx*.85, -.44, z, 'mahogany', .008); lathe([(0, -.03), (.018, -.025), (.02, 0)], sx*.85, -.45, z+.09, 'gold', 12, 'y')
             lathe([(0, 0), (.05, .003), (.055, .08), (.05, .085)], .92, .25, .8, 'brass', 14); [tube([(.92+.02*C1(a), .25+.02*S1(a), .82), (.92+.06*C1(a), .25+.05*S1(a), 1.0)], .004, 'ivory', 5) for a in (0, 130, 250)]
             for z in range(3): box(.26, .18, .035, -.95, .28, .8+z*.036, BUCH[z], .003, rz=z*9)
-        with at(0, -.02, .82, rx=-62): rahmen('h7', 1.14, .57, 0, 0, .1, 'gold', .03, .035)
-        dokument('drehzettel', -.92, -.18, .805, 10, True, .22, .28); view('h7', 'Schreibtisch der Gründerin', (0, -.72, 1.72), (0, .06, .92))
+        with at(0, -.14, .82, rx=-62): rahmen('h7', 1.14, .57, 0, 0, .34, 'gold', .03, .035)
+        dokument('drehzettel', -.92, -.18, .805, 10, True, .22, .28); view('h7', 'Schreibtisch der Gründerin', (0, -.6, 1.86), (0, .14, 1.0))
         with at(.95, -.15, .8): lathe([(.09, 0), (.09, .02), (.02, .05), (.016, .34)], mat='brass', n=20); lathe([(.05, .44), (.16, .32)][::-1], mat='green_paint', n=24)
         lamp(.95, -.2, 1.15, 26, GOLD, .06, .5); collider(2.3, 1.0, .84, 0, 0, 0)
         prop('dining_chair_02', -.1, -1.0, 0, 200, 1, 3000, False) if False else None

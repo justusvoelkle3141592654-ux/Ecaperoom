@@ -1,4 +1,4 @@
-import { Mesh, ShaderMaterial, Effect, type Scene, VertexData, Vector3, Color3, SceneLoader, type AbstractMesh, Matrix, Quaternion, Constants } from '@babylonjs/core';
+import { Mesh, ShaderMaterial, Effect, type Scene, Vector4, VertexData, Vector3, Color3, SceneLoader, type AbstractMesh, Matrix, Quaternion, Constants } from '@babylonjs/core';
 import { Light } from './light';
 import type { Q } from './quality';
 const FOG = `uniform vec3 eye; uniform float time; uniform vec4 wave; uniform float glow;
@@ -11,8 +11,8 @@ Object.assign(Effect.ShadersStore, {
 void main(){vec3 d=normalize(vP);vec3 c=sea(d);if(d.y>0.){vec2 q=d.xz/(d.y+.25);float a=atan(q.x+.3,q.y-.2);float r=.5+.5*sin(a*9.+time*.11)*sin(a*17.-time*.07);c+=vec3(.05,.16,.18)*r*pow(d.y,1.6)*.55;}gl_FragColor=vec4(pow(c,vec3(1./2.2)),1.);}`,
   cityVertexShader: `precision highp float;attribute vec3 position;attribute vec3 normal;attribute vec2 uv;attribute vec4 color;uniform mat4 world;uniform mat4 viewProjection;uniform float time;varying vec3 vW;varying vec3 vN;varying vec2 vU;varying vec4 vC;
 void main(){vec4 p=world*vec4(position,1.);if(color.a<.3){p.x+=sin(time*.7+p.y*.35+p.z*.3)*.12*max(0.,uv.y);p.z+=cos(time*.6+p.y*.3+p.x*.2)*.1*max(0.,uv.y);}vW=p.xyz;vN=normalize(mat3(world)*normal);vU=uv;vC=color;gl_Position=viewProjection*p;}`,
-  cityFragmentShader: `precision highp float;varying vec3 vW;varying vec3 vN;varying vec2 vU;varying vec4 vC;${FOG}
-void main(){vec3 n=normalize(vN);float up=n.y*.5+.5;vec3 amb=mix(vec3(.05,.10,.12),vec3(.55,1.05,1.15),up*up);float ca=pow(.5+.5*sin(vW.x*.9+sin(vW.z*.7+time*.6)*1.4+time*.4)*sin(vW.z*.8+cos(vW.x*.6-time*.5)*1.3),4.)*max(n.y,0.);
+  cityFragmentShader: `precision highp float;uniform vec4 frei;varying vec3 vW;varying vec3 vN;varying vec2 vU;varying vec4 vC;${FOG}
+void main(){if(vW.x>frei.x&&vW.x<frei.y&&vW.z>frei.z&&vW.z<frei.w)discard;vec3 n=normalize(vN);float up=n.y*.5+.5;vec3 amb=mix(vec3(.05,.10,.12),vec3(.55,1.05,1.15),up*up);float ca=pow(.5+.5*sin(vW.x*.9+sin(vW.z*.7+time*.6)*1.4+time*.4)*sin(vW.z*.8+cos(vW.x*.6-time*.5)*1.3),4.)*max(n.y,0.);
 vec3 e=vec3(0.);vec3 c=vC.rgb*(amb*.55+vec3(.3,.6,.65)*ca*.7);
 if(vC.a>.6&&vC.a<.95){float w=smoothstep(0.,14.,wave.w-distance(vW.xz,wave.xz)-hash(floor(vU.x))*16.);float on=step(hash(floor(vU.x)*1.7+3.),.12+.75*w);float tw=.85+.15*sin(time*(.4+hash(vU.x)*.7)+vU.x);e=mix(vec3(1.,.62,.26),vec3(.35,.9,1.),step(.9,hash(vU.x*2.3)));e*=on*tw*2.2;}
 if(vC.a>.95)e=vec3(1.,.66,.28)*(.12+glow*2.4);
@@ -43,13 +43,15 @@ function fishMesh(scene: Scene) { // Spindelkörper mit Flossen
   const m = new Mesh('fisch', scene); const v = new VertexData(); v.positions = pos; v.indices = idx; const nn: number[] = []; VertexData.ComputeNormals(pos, idx, nn); v.normals = nn; v.applyToMesh(m); return m;
 }
 export class Ocean {
+  /** Hält den Grundriss x0, x1, z0, z1 von Pflanzen frei. */
+  frei(a: number, b: number, c: number, d: number) { this.stadt?.setVector4('frei', new Vector4(a, b, c, d)); } private stadt?: ShaderMaterial;
   mats: ShaderMaterial[] = []; meshes: AbstractMesh[] = []; glow = 0; cityWave: [number, number, number, number] = [0, 0, 0, 0]; signal: number | null = null; whale?: AbstractMesh; rayMat?: ShaderMaterial; halo?: ShaderMaterial;
   constructor(private scene: Scene, private q: Q, private reduced: () => boolean) {
     const dome = new Mesh('dome', scene); const v = VertexData.CreateSphere({ diameter: 700, segments: 24, sideOrientation: Mesh.BACKSIDE }); v.applyToMesh(dome); dome.infiniteDistance = true; dome.material = this.mat('seaDome', ['position'], []); dome.isPickable = false; this.meshes.push(dome);
   }
   mat(n: string, attrs: string[], extra: string[], opt: any = {}) { const m = new ShaderMaterial(n, this.scene, { vertex: n, fragment: n }, { attributes: attrs, uniforms: ['world', 'worldViewProjection', 'viewProjection', 'view', 'projection', 'eye', 'time', 'wave', 'glow', ...extra], ...opt }); m.backFaceCulling = false; this.mats.push(m); return m; }
   async city(url = 'assets/city/city.glb') {
-    const r = await SceneLoader.ImportMeshAsync('', url, '', this.scene); const m = this.mat('city', ['position', 'normal', 'uv', 'color'], []);
+    const r = await SceneLoader.ImportMeshAsync('', url, '', this.scene); const m = this.mat('city', ['position', 'normal', 'uv', 'color'], ['frei']); m.setVector4('frei', new Vector4(0, 0, 0, 0)); this.stadt = m;
     for (const x of r.meshes) { x.isPickable = false; if (x.getTotalVertices()) { x.material = m; (x as Mesh).hasVertexAlpha = false; x.alwaysSelectAsActiveMesh = false; x.freezeWorldMatrix(); this.meshes.push(x); } }
   }
   fish(centers: number[][], sizes = [.5, .9]) {

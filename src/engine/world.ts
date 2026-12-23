@@ -1,10 +1,10 @@
-import { Scene, Engine, SceneLoader, HavokPlugin, Vector3, Quaternion, HDRCubeTexture, PBRMaterial, DynamicTexture, VertexData, Color3, Color4, DefaultRenderingPipeline, SSAO2RenderingPipeline, ImageProcessingConfiguration, SpotLight, ShadowGenerator, PhysicsAggregate, PhysicsShapeType, TransformNode, Mesh, MeshBuilder, PhysicsMotionType, PhysicsBody, PhysicsShapeBox, Ray, type AbstractMesh, MeshoptCompression, Matrix, HemisphericLight, Texture } from '@babylonjs/core';
+import { Scene, AbstractEngine, SceneLoader, HavokPlugin, Vector3, Quaternion, HDRCubeTexture, PBRMaterial, DynamicTexture, VertexData, Color3, Color4, DefaultRenderingPipeline, SSAO2RenderingPipeline, ImageProcessingConfiguration, SpotLight, ShadowGenerator, PhysicsAggregate, PhysicsShapeType, TransformNode, Mesh, MeshBuilder, PhysicsMotionType, PhysicsBody, PhysicsShapeBox, Ray, type AbstractMesh, MeshoptCompression, Matrix, HemisphericLight, Texture } from '@babylonjs/core';
 import '@babylonjs/loaders/glTF';
 import HavokPhysics from '@babylonjs/havok';
 import havokWasm from '@babylonjs/havok/lib/esm/HavokPhysics.wasm?url';
 import { Materials } from './materials'; import { Light, BakedLight, type BakeKind } from './light'; import { Ocean } from './ocean'; import { Player, type View } from './player'; import { QUALITY, type Q, DynRes, type Tier } from './quality';
 import { settings, onSettings } from '../settings';
-import type { C2 } from '../draw';
+import { type C2, paper, wrap, docCanvas } from '../draw'; import { DOCS, docText, type Diff } from '../../shared/core';
 export interface Info { colliders: number[][]; views: View[]; anchors: Record<string, number[]>; halos: number[][] }
 interface Anim { n: TransformNode; q0: Quaternion; axis: Vector3; cur: number; to: number; k: number }
 interface Mover { n: TransformNode; p0: Vector3; cur: Vector3; to: Vector3; k: number }
@@ -14,7 +14,7 @@ export const X = new Vector3(1, 0, 0), Y = new Vector3(0, 1, 0), Z = new Vector3
 export class World {
   scene: Scene; mats!: Materials; ocean!: Ocean; player: Player; info: Info = { colliders: [], views: [], anchors: {}, halos: [] }; q: Q; res: DynRes; t = 0; nodes = new Map<string, TransformNode>(); envA?: HDRCubeTexture; envB?: HDRCubeTexture; pipe?: DefaultRenderingPipeline; ssao?: SSAO2RenderingPipeline; lamp!: SpotLight; shadow?: ShadowGenerator; onFrame: ((dt: number) => void)[] = []; dyn: { m: Mesh; a: PhysicsAggregate }[] = []; held: { m: Mesh; a: PhysicsAggregate } | null = null; lampOn = false; lit = false; inspecting = false;
   private rots = new Map<string, Anim>(); private movs = new Map<string, Mover>(); private cvs = new Map<string, { t: DynamicTexture; key: string }>(); private doors = new Map<string, { bodies: PhysicsBody[]; open: boolean; pos: Vector3 }>(); private lastEnv = -1; off?: () => void;
-  constructor(public engine: Engine, public tier: Tier) {
+  constructor(public engine: AbstractEngine, public tier: Tier) {
     this.q = QUALITY[tier]; const s = (this.scene = new Scene(engine)); s.useRightHandedSystem = true; s.clearColor = new Color4(.004, .03, .045, 1); s.skipPointerMovePicking = true; s.autoClear = true; this.res = new DynRes(engine, this.q, settings.autoRes); this.player = new Player(s);
     const ip = s.imageProcessingConfiguration; ip.toneMappingEnabled = true; ip.toneMappingType = ImageProcessingConfiguration.TONEMAPPING_KHR_PBR_NEUTRAL; ip.contrast = 1.06;
     this.off = onSettings(() => { this.res.auto = settings.autoRes; this.applyLook(); }); this.applyLook();
@@ -67,6 +67,13 @@ export class World {
     let c = this.cvs.get(n); if (c?.key === key) return; const m = this.nodes.get(n) as Mesh; if (!m) return;
     if (!c) { const t = new DynamicTexture(n, { width: w, height: h }, this.scene, true); t.anisotropicFilteringLevel = 8; const mt = new PBRMaterial('m_' + n, this.scene); mt.albedoTexture = t; mt.metallic = 0; mt.roughness = .62; mt.emissiveTexture = t; mt.emissiveColor = new Color3(emissive, emissive, emissive); mt.backFaceCulling = false; if (round) { t.hasAlpha = true; mt.transparencyMode = PBRMaterial.PBRMATERIAL_ALPHATEST; mt.alphaCutOff = .5; } const ms = (m as any).getTotalVertices?.() ? [m] : (m.getChildMeshes() as Mesh[]); const hasC = ms.every(x => x.isVerticesDataPresent('color')); new BakedLight(mt, hasC ? 'VC' : 'none', undefined, undefined, false); ms.forEach(x => (x.material = mt)); c = { t, key: '' }; this.cvs.set(n, c); }
     c.key = key; const g = c.t.getContext() as unknown as C2; g.save(); g.clearRect(0, 0, w, h); if (round) { g.beginPath(); g.arc(w / 2, h / 2, w / 2 - 1, 0, 7); g.clip(); } draw(g, w, h); g.restore(); c.t.update(false);
+  }
+  /** Beschreibt alle ausliegenden Blätter, für die ein Level keine eigene Zeichnung hat, mit ihrem echten Text. */
+  papiere(d: Diff) {
+    for (const [n, node] of [...this.nodes]) { if (!n.startsWith('doc_') || this.cvs.has(n)) continue; const id = n.slice(4), D = DOCS[id]; if (!D) continue; const m = [node, ...node.getChildMeshes()].find(x => (x as Mesh).material?.name.includes('canvas_paper')) as Mesh | undefined; if (!m) continue;
+      const e = m.getBoundingInfo().boundingBox.extendSize, hh = Math.max(e.y, e.z), W = this.q.lite ? 256 : 512, H = Math.max(64, Math.round(W * hh / Math.max(.001, e.x))); const k = 'pap_' + id; this.nodes.set(k, m); const f = D.hand === 'maschine' ? '"Courier Prime"' : D.hand === 'schreib' ? 'Caveat' : '"La Belle Aurore"';
+      const put = (bild?: CanvasImageSource & { width: number; height: number }) => this.canvas(k, W, H, `${d}${!!bild}`, (g, w, h) => { paper(g, w, h, '#cdb98a'); if (bild) { const q = Math.min(w / bild.width, h / bild.height) * .96; g.drawImage(bild, (w - bild.width * q) / 2, (h - bild.height * q) / 2, bild.width * q, bild.height * q); return; } g.fillStyle = '#4a1a10'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.font = `${w * .066}px "Josefin Sans"`; g.fillText(D.title, w / 2, w * .12, w * .9); g.fillStyle = '#2a2030'; g.textAlign = 'left'; const t = docText(D, d), s = Math.max(w * .036, Math.min(w * .07, Math.sqrt(w * (h - w * .2) * 1.15 / (t.length + 60)))); g.font = `${s}px ${f}`; wrap(g, t.replace(/\n\n/g, '\n'), w * .07, w * .2, w * .86, s * 1.18); }, .06);
+      if (!D.draw) put(); else if (D.draw.startsWith('foto:')) { const i = new Image(); i.onload = () => { if (!this.scene.isDisposed) put(i); }; i.src = `assets/photos/${D.draw.slice(5)}.webp`; } else { const c = docCanvas(D.draw, d); put(c ?? undefined); } }
   }
   /** Klont ein Bibliotheksteil an einen Anker (lokale Lage in Metern: rechts, oben, vor). */
   /** Zusätzliche Schautafel zur Laufzeit; Helligkeit folgt dem Licht des Raums (a = Meer, b = Lampen). */

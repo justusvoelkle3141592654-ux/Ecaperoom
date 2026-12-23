@@ -1,4 +1,4 @@
-import type { Engine } from '@babylonjs/core';
+import type { AbstractEngine } from '@babylonjs/core';
 export type Tier = 0 | 1 | 2 | 3 | 4;
 export const TIERS = ['Energiesparend', 'Niedrig', 'Mittel', 'Hoch', 'Ultra'];
 export interface Q { scale: number; normals: boolean; aniso: number; caustics: boolean; clearcoat: boolean; small: boolean; lite: boolean; post: boolean; ssao: boolean; msaa: number; fish: number; dust: number; rays: boolean; shadow: number; env: number; far: number; fps: number }
@@ -21,7 +21,7 @@ export function benchmark(): Tier {
 /** Dynamische Auflösung: hält die Zielbildrate, indem die interne Auflösung langsam nachgeführt wird. */
 export class DynRes {
   private acc = 0; private n = 0; k = 1; onDrop?: () => void; private low = 0;
-  constructor(private e: Engine, public q: Q, public auto = true) { this.apply(); }
+  constructor(private e: AbstractEngine, public q: Q, public auto = true) { this.apply(); }
   apply() { const dpr = Math.min(window.devicePixelRatio || 1, this.q.scale); const s = Math.min(dpr, this.q.scale) * this.k; this.e.setHardwareScalingLevel(1 / Math.max(.35, s)); }
   frame(ms: number) { if (!this.auto || document.hidden || ms > 500) return; this.acc += ms; this.n++; if (this.acc < 2000) return; const fps = 1000 * this.n / this.acc; this.acc = 0; this.n = 0; const old = this.k; if (fps < this.q.fps * .82) this.k = Math.max(.5, this.k - .1); else if (fps > this.q.fps * .98 && this.k < 1) this.k = Math.min(1, this.k + .05); if (this.k !== old) this.apply(); if (this.k <= .5 && fps < this.q.fps * .6) { if (++this.low > 6) { this.low = 0; this.onDrop?.(); } } else this.low = 0; }
 }

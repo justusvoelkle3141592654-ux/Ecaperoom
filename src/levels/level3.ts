@@ -67,12 +67,14 @@ export class Level3 extends Basis {
     if (e.e === 'pendel') { this.pendT = 0; } if (e.e === 'orgel') { (e.x as number[]).forEach((h, i) => { if (h) void audio.sfx('ton_orgel', undefined, .16, HT(PENTA[h] + [-12, -5, 0, 4, 7][i])); }); void audio.sfx('valve', undefined, .4); }
     if (e.e === 'solved' && e.id === 'k7') this.spiel(1.2, () => void audio.sfx('wal', undefined, .5));
   }
+  private spalt: Mesh[] = [];
   wandel(t: number, dt: number, fertig: boolean) {
     const w = this.w; w.wave(1, 0, 3, -4.2, fertig ? 60 : Math.max(0, (t - .3) * 3.4)); if (t > 2) w.ocean.cityWave = [0, 0, -30, fertig ? 400 : (t - 2) * 12]; const h = E(t, 2, 9) * 1.05; w.move('buehne', V(0, h, 0), 60, true); for (let i = 0; i < 6; i++) { w.move('cv_k4_' + i, V(0, h, 0), 60, true); w.move('cv_k4_n' + i, V(0, h, 0), 60, true); }
     const o = E(t, 7, 14); for (let k = 0; k < 10; k++) w.rot('blatt_' + k, X, -1.78 * E(t, 7 + (k % 2) * .5, 13.5 + (k % 2) * .5), 60, true); w.ocean.strahlen([.5, .82, .85], .34 * o); w.move('orgel_r', V(0, -7.3 * E(t, 13, 19.5), 0), 60, true);
     if (t > 2.4 && !this.font) { this.font = this.teilchen('fontaene', 1300, { min: V(-2.62, 1.2, -9.52), max: V(2.62, 1.3, -4.28), v1: V(-.12, 4.2, -.12), v2: V(.12, 5.4, .12), life: [.9, 1.25], size: [.02, .055], col: [.6, .85, .95, .6], rate: 900, g: -7.5 }); if (this.font) { let k = 0; this.font.startPositionFunction = (_m, p) => { const a = (k++ % 12) * Math.PI / 6 + .262; p.set(Math.sin(a) * 2.62, 1.12 + h_(this), -6.9 - Math.cos(a) * 2.62); }; this.font.start(); } void audio.ambience([{ f: 'saal', v: .5 }, { f: 'sea', v: .35 }, { f: 'wasserfall', v: .35, pos: { x: 0, y: 2, z: -6.9 } }]); }
     if (t > 4 && !this.noten) { this.noten = this.teilchen('goldstaub', 260, { min: V(-8, 1, -9), max: V(8, 5, 8), v1: V(-.08, .1, -.08), v2: V(.08, .35, .08), life: [5, 10], size: [.02, .06], col: [1, .8, .4, .8], rate: 30 }); this.noten?.start(); }
     if (t > 10 && this.wal && !this.wal.isEnabled()) { this.wal.setEnabled(true); this.walT = fertig ? 20 : 0; } if (!fertig && t - dt < 11 && t >= 11) { void audio.sfx('wal', { x: 0, y: 12, z: 0 }, 3); this.h.say('Über dir öffnet sich die Decke. Sieh nach oben.'); }
+    const li = E(t, 16, 20); if (li > 0 && !this.spalt.length) { const m = this.leucht('torlicht', [1, .82, .45]); for (const [x, y, b, hh] of [[0, 1.35, .05, 2.6], [-.98, 1.35, .035, 2.66], [.98, 1.35, .035, 2.66], [0, 2.69, 2, .035]]) { const q = MeshBuilder.CreateBox('torlicht', { width: b, height: hh, depth: .02 }, w.scene); q.position = V(3.8 + x, 1 + y, -12.6); q.material = m; q.isPickable = false; this.spalt.push(q); } } this.spalt.forEach(q => { q.scaling.y = li; });
     if (t > this.ende && this.sperren.length) { this.sperren.forEach(b => b.dispose()); this.sperren = []; }
   }
   takt(dt: number, s: GameState) {

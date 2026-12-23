@@ -7,43 +7,43 @@ Zustände: Noch offen, In Entwicklung, Implementiert, Getestet, Abgenommen, Bloc
 
 | Nr. | Rätsel | Zustand | Dateien | Nachweis |
 |---|---|---|---|---|
-| 1.1 | Fahrkartenautomat | Getestet | shared/level1.ts, src/levels/level1.ts | tests/level1.test.ts, e2e/level1.cjs |
-| 1.2 | Stationsuhren | Getestet | shared/level1.ts, src/levels/level1.ts | tests/level1.test.ts, e2e/level1.cjs |
-| 1.3 | Uhrwerk | Getestet | shared/level1.ts, src/levels/level1.ts | tests/level1.test.ts, e2e/level1.cjs |
-| 1.4 | Schließfach | Getestet | shared/level1.ts, src/levels/level1.ts | tests/level1.test.ts, e2e/level1.cjs |
-| 1.5 | Rohrpost | Getestet | shared/level1.ts, src/levels/level1.ts | tests/level1.test.ts, e2e/level1.cjs |
-| 1.6 | Druckzentrale | Getestet | shared/level1.ts, src/levels/level1.ts | tests/level1.test.ts, e2e/level1.cjs |
-| 1.7 | Lichtbotschaft | Getestet | shared/level1.ts, src/levels/level1.ts | tests/level1.test.ts, e2e/level1.cjs |
-| 1.8 | Stationsmechanismus | Getestet | shared/level1.ts, src/levels/level1.ts | tests/level1.test.ts, e2e/level1.cjs |
-| 2.1 | Schlafende Blüten | Noch offen | – | – |
-| 2.2 | Zerbrochener Regenbogen | Noch offen | – | – |
-| 2.3 | Wurzelnetz | Noch offen | – | – |
-| 2.4 | Wandernde Schatten | Noch offen | – | – |
-| 2.5 | Sprache der Blätter | Noch offen | – | – |
-| 2.6 | Wettermaschine | Noch offen | – | – |
-| 2.7 | Verborgenes Herbarium | Noch offen | – | – |
-| 2.8 | Blume aus Glas | Noch offen | – | – |
-| 3.1 | Beschädigte Musikdose | Noch offen | – | – |
-| 3.2 | Echo der Logen | Noch offen | – | – |
-| 3.3 | Singende Gläser | Noch offen | – | – |
-| 3.4 | Unsichtbares Orchester | Noch offen | – | – |
-| 3.5 | Verlorene Noten | Noch offen | – | – |
-| 3.6 | Mechanisches Metronom | Noch offen | – | – |
-| 3.7 | Wasserorgel | Noch offen | – | – |
-| 3.8 | Hundertjährige Symphonie | Noch offen | – | – |
-| 4.1 | Verschobene Sternbilder | Noch offen | – | – |
-| 4.2 | Spiegelkabinett | Noch offen | – | – |
-| 4.3 | Unmögliche Treppe | Noch offen | – | – |
-| 4.4 | Künstlicher Mond | Noch offen | – | – |
-| 4.5 | Umgekehrtes Zimmer | Noch offen | – | – |
-| 4.6 | Planetenmaschine | Noch offen | – | – |
-| 4.7 | Karte ohne Norden | Noch offen | – | – |
-| 4.8 | Horizont aus Glas | Noch offen | – | – |
-| 5.1 | Archiv der Stimmen | Noch offen | – | – |
-| 5.2 | Vier Erinnerungskammern | Noch offen | – | – |
-| 5.3 | Mechanische Chronik | Noch offen | – | – |
-| 5.4 | Lichtnetzwerk | Noch offen | – | – |
-| 5.5 | Resonanz des Kerns | Noch offen | – | – |
-| 5.6 | Modell der Stadt | Noch offen | – | – |
-| 5.7 | Letztes Vermächtnis | Noch offen | – | – |
-| 5.8 | Großes Schlussrätsel | Noch offen | – | – |
+| 1.1 | Fahrkartenautomat | Implementiert | shared/level1.ts, src/levels/level1.ts | tests/level1.test.ts |
+| 1.2 | Stationsuhren | Implementiert | shared/level1.ts, src/levels/level1.ts | tests/level1.test.ts |
+| 1.3 | Uhrwerk | Implementiert | shared/level1.ts, src/levels/level1.ts | tests/level1.test.ts |
+| 1.4 | Schließfach | Implementiert | shared/level1.ts, src/levels/level1.ts | tests/level1.test.ts |
+| 1.5 | Rohrpost | Implementiert | shared/level1.ts, src/levels/level1.ts | tests/level1.test.ts |
+| 1.6 | Druckzentrale | Implementiert | shared/level1.ts, src/levels/level1.ts | tests/level1.test.ts |
+| 1.7 | Lichtbotschaft | Implementiert | shared/level1.ts, src/levels/level1.ts | tests/level1.test.ts |
+| 1.8 | Stationsmechanismus | Implementiert | shared/level1.ts, src/levels/level1.ts | tests/level1.test.ts |
+| 2.1 | Schlafende Blüten | Implementiert | shared/level2.ts, src/levels/level2.ts | tests/level2.test.ts |
+| 2.2 | Zerbrochener Regenbogen | Implementiert | shared/level2.ts, src/levels/level2.ts | tests/level2.test.ts |
+| 2.3 | Wurzelnetz | Implementiert | shared/level2.ts, src/levels/level2.ts | tests/level2.test.ts |
+| 2.4 | Wandernde Schatten | Implementiert | shared/level2.ts, src/levels/level2.ts | tests/level2.test.ts |
+| 2.5 | Sprache der Blätter | Implementiert | shared/level2.ts, src/levels/level2.ts | tests/level2.test.ts |
+| 2.6 | Wettermaschine | Implementiert | shared/level2.ts, src/levels/level2.ts | tests/level2.test.ts |
+| 2.7 | Verborgenes Herbarium | Implementiert | shared/level2.ts, src/levels/level2.ts | tests/level2.test.ts |
+| 2.8 | Blume aus Glas | Implementiert | shared/level2.ts, src/levels/level2.ts | tests/level2.test.ts |
+| 3.1 | Beschädigte Musikdose | Implementiert | shared/level3.ts, src/levels/level3.ts | tests/level3.test.ts |
+| 3.2 | Echo der Logen | Implementiert | shared/level3.ts, src/levels/level3.ts | tests/level3.test.ts |
+| 3.3 | Singende Gläser | Implementiert | shared/level3.ts, src/levels/level3.ts | tests/level3.test.ts |
+| 3.4 | Unsichtbares Orchester | Implementiert | shared/level3.ts, src/levels/level3.ts | tests/level3.test.ts |
+| 3.5 | Verlorene Noten | Implementiert | shared/level3.ts, src/levels/level3.ts | tests/level3.test.ts |
+| 3.6 | Mechanisches Metronom | Implementiert | shared/level3.ts, src/levels/level3.ts | tests/level3.test.ts |
+| 3.7 | Wasserorgel | Implementiert | shared/level3.ts, src/levels/level3.ts | tests/level3.test.ts |
+| 3.8 | Hundertjährige Symphonie | Implementiert | shared/level3.ts, src/levels/level3.ts | tests/level3.test.ts |
+| 4.1 | Verschobene Sternbilder | Implementiert | shared/level4.ts, src/levels/level4.ts | tests/level4.test.ts |
+| 4.2 | Spiegelkabinett | Implementiert | shared/level4.ts, src/levels/level4.ts | tests/level4.test.ts |
+| 4.3 | Unmögliche Treppe | Implementiert | shared/level4.ts, src/levels/level4.ts | tests/level4.test.ts |
+| 4.4 | Künstlicher Mond | Implementiert | shared/level4.ts, src/levels/level4.ts | tests/level4.test.ts |
+| 4.5 | Umgekehrtes Zimmer | Implementiert | shared/level4.ts, src/levels/level4.ts | tests/level4.test.ts |
+| 4.6 | Planetenmaschine | Implementiert | shared/level4.ts, src/levels/level4.ts | tests/level4.test.ts |
+| 4.7 | Karte ohne Norden | Implementiert | shared/level4.ts, src/levels/level4.ts | tests/level4.test.ts |
+| 4.8 | Horizont aus Glas | Implementiert | shared/level4.ts, src/levels/level4.ts | tests/level4.test.ts |
+| 5.1 | Archiv der Stimmen | Implementiert | shared/level5.ts, src/levels/level5.ts | tests/level5.test.ts |
+| 5.2 | Vier Erinnerungskammern | Implementiert | shared/level5.ts, src/levels/level5.ts | tests/level5.test.ts |
+| 5.3 | Mechanische Chronik | Implementiert | shared/level5.ts, src/levels/level5.ts | tests/level5.test.ts |
+| 5.4 | Lichtnetzwerk | Implementiert | shared/level5.ts, src/levels/level5.ts | tests/level5.test.ts |
+| 5.5 | Resonanz des Kerns | Implementiert | shared/level5.ts, src/levels/level5.ts | tests/level5.test.ts |
+| 5.6 | Modell der Stadt | Implementiert | shared/level5.ts, src/levels/level5.ts | tests/level5.test.ts |
+| 5.7 | Letztes Vermächtnis | Implementiert | shared/level5.ts, src/levels/level5.ts | tests/level5.test.ts |
+| 5.8 | Großes Schlussrätsel | Implementiert | shared/level5.ts, src/levels/level5.ts | tests/level5.test.ts |
