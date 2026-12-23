@@ -36,6 +36,6 @@ for name,lines,fx in JOBS:
     cut=cut[::-1]; seg=[(P[cut[k]][1],P[cut[k+1]][0] if k+1<n else e0) for k in range(n)]
     for (id_,t),(x,y) in zip(lines,seg):
         x=max(0,x-6); y=min(len(q),y+14); b=a[x*f:y*f].copy(); r=int(sr*.02); b[:r]*=np.linspace(0,1,r); b[-r:]*=np.linspace(1,0,r); b*=min(1/ (np.abs(b).max()+1e-9)*.9, .11/(np.sqrt((b**2).mean())+1e-9))
-        fl=FX['walze'] if id_.startswith('doc_ton') else FX[fx if fx in FX else '']
+        fl=FX['walze'] if id_.startswith(('doc_ton','doc_walze')) else FX[fx if fx in FX else '']
         subprocess.run(['ffmpeg','-loglevel','error','-y','-f','s16le','-ar',str(sr),'-ac','1','-i','-','-af',fl,'-b:a','64k',f'{out}/{id_}.mp3'],input=(b*32767).astype(np.int16).tobytes(),check=True)
         print(f'{id_:22s} {(y-x)/100:6.2f}s  {len(t)/((y-x)/100):5.1f} Zeichen/s')

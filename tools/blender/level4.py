@@ -211,12 +211,12 @@ def schauglas():
             standfuss(0, .85, 1.0, .06, 'brass_dark'); tube([(-.46, .85, 1.62), (-.46, .85, 1.12), (0, .85, 1.0), (.46, .85, 1.12), (.46, .85, 1.62)], .025, 'brass', 10, bend=.15); ring(.45, 0, 0, .85, 1.62, 'gold', 56, sq=(.05, .09)); ring(.41, .012, 0, .82, 1.62, 'brass_dark', 48, 6)
             for k in range(12): 
                 with at(0, .8, 1.62, ry=k*30): box(.012, .01, .04, 0, 0, .43, 'black', 0)
-        with at(0, .62, .98, rx=-48): rahmen('o3', 1.25, .36, 0, 0, 0, 'brass', .03, .02)
+        with at(0, .76, 1.15, rx=-31): rahmen('o3', .94, .27, 0, 0, 0, 'brass', .025, .018)
         with at(.95, .6, 0):
             with group('VC', 'stationen'): standfuss(0, 0, 1.0, .03); box(.34, .42, .03, 0, 0, 1, 'mahogany', .01)
             dokument('treppenplan', 0, 0, 1.035, -12, True, .28, .36); collider(.3, .3, 1)
         with part('o3_linse', 0, .85, 1.62): lathe([(0, -.012), (.2, -.01), (.4, 0), (.2, .01), (0, .012)], mat='glass', n=36, axis='y')
-        collider(1.2, .3, 1.1, 0, .7, 0); view('o3', 'Schauglas', (0, 0, 1.62), (0, 3, 1.5)); anchor('o3_e', 0, 0, 1.62)
+        collider(1.2, .3, 1.1, 0, .7, 0); view('o3', 'Schauglas', (0, 0, 1.62), (0, 3, .87)); anchor('o3_e', 0, 0, 1.62)
     anchor('o3_c', *TC, 0)
     with group('VC', 'stationen'):         # Drehteller mit Ziffern
         for r, m in ((2.75, 'gold'), (2.3, 'brass')): ring(r, 0, *TC, .006, m, 72, axis='z', sq=(.05, .014))
