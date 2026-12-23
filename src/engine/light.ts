@@ -33,7 +33,7 @@ irA=texture2D(lmA,vBakeUV).rgb; irB=texture2D(lmB,vBakeUV).rgb; irA*=irA*4.; irB
 #else
 irA=vBake.a*vBake.a*4.*uTint.rgb; irB=vBake.rgb*vBake.rgb*4.;
 #endif
-irA*=1.15*pow(max(dot(irA,vec3(.33)),1e-4),-.22); irB*=2.*pow(max(dot(irB,vec3(.33)),1e-4),-.2);
+irA*=1.35*pow(max(dot(irA,vec3(.33)),1e-4),-.32); irB*=2.*pow(max(dot(irB,vec3(.33)),1e-4),-.2);
 float wv=smoothstep(0.,4.,uWave.w-distance(vPositionW,uWave.xyz));
 vec3 gN=normalize(cross(dFdx(vPositionW),dFdy(vPositionW))); 
 #ifdef CAUST
