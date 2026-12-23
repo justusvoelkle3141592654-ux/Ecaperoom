@@ -1,0 +1,64 @@
+/** ABYSSIA-Server: liefert das Spiel aus und führt Mehrspieler-Räume mit autoritativem Spielstand. */
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+import { createReadStream, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync, unlinkSync } from 'node:fs';
+import { networkInterfaces } from 'node:os'; import { randomBytes, randomInt } from 'node:crypto'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+import { WebSocketServer, type WebSocket } from 'ws';
+import { newGame, reduce, levelOf, type Action, type Ev, type GameState, type NewOpts } from '../shared/core'; import '../shared/levels'; import { cleanName, type ClientMsg, type PlayerInfo, type RoomInfo, type ServerMsg } from '../shared/net';
+const here = path.dirname(fileURLToPath(import.meta.url)); const MIME: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.wasm': 'application/wasm', '.glb': 'model/gltf-binary', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2', '.hdr': 'application/octet-stream' };
+interface Pl { info: PlayerInfo; token: string; ws?: WebSocket; left?: number; n: number; t: number }
+interface Room { code: string; pls: Map<string, Pl>; opts: NewOpts; s: GameState | null; votes: { what: string; ids: Set<string>; a: Action } | null; touched: number; dirty: boolean }
+const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; const isInt = (v: unknown, a: number, b: number): v is number => Number.isInteger(v) && (v as number) >= a && (v as number) <= b;
+function cleanOpts(o: any): NewOpts { return { seed: randomInt(1, 1e6), diff: isInt(o?.diff, 0, 4) ? o.diff : 2, structure: ['guided', 'free', 'alt'].includes(o?.structure) ? o.structure : 'guided', timeMode: ['relaxed', 'stopwatch', 'challenge'].includes(o?.timeMode) ? o.timeMode : 'relaxed', limit: [45, 60, 75].includes(o?.limit) ? o.limit : 60, level: isInt(o?.level, 1, 5) && levelOf(o.level) ? o.level : 1, coop: true }; }
+/** Startet den Server; für Tests mit frei wählbarem Port. */
+export function start(port = Number(process.env.PORT ?? 8927), root = existsSync(path.join(here, 'index.html')) ? here : path.join(here, '../dist'), data = process.env.ABYSSIA_DATA ?? path.join(here, existsSync(path.join(here, 'index.html')) ? 'data' : '../server/data')) {
+  const rooms = new Map<string, Room>(); mkdirSync(data, { recursive: true });
+  for (const f of readdirSync(data).filter(f => /^[A-Z]{4}\.json$/.test(f))) try { const j = JSON.parse(readFileSync(path.join(data, f), 'utf8')); if (Date.now() - j.touched > 30 * 864e5) { unlinkSync(path.join(data, f)); continue; } rooms.set(j.code, { ...j, votes: null, dirty: false, pls: new Map(j.pls.map((p: any) => [p.info.id, { ...p, info: { ...p.info, online: false }, n: 0, t: 0, left: Date.now() }])) }); } catch { /* unlesbare Datei überspringen */ }
+  const persist = (r: Room) => { r.dirty = false; const f = path.join(data, r.code + '.json'); writeFileSync(f + '.tmp', JSON.stringify({ code: r.code, opts: r.opts, s: r.s, touched: r.touched, pls: [...r.pls.values()].map(p => ({ info: p.info, token: p.token })) })); renameSync(f + '.tmp', f); };
+  const http = createServer((q: IncomingMessage, a: ServerResponse) => {
+    let u: string; try { u = decodeURIComponent((q.url ?? '/').split('?')[0]); } catch { a.writeHead(400).end(); return; } if (u === '/health') { a.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ ok: true, rooms: rooms.size })); return; }
+    let f = path.normalize(path.join(root, u)); if (!f.startsWith(path.normalize(root)) || /(^|[\\/])(data|server\.mjs)([\\/]|$)/.test(path.relative(root, f))) { a.writeHead(403).end(); return; } if (u.endsWith('/')) f = path.join(f, 'index.html');
+    let st; try { st = statSync(f); if (!st.isFile()) throw 0; } catch { a.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }).end('Nicht gefunden'); return; }
+    const tag = `"${st.size.toString(36)}-${Math.floor(st.mtimeMs).toString(36)}"`; const hd: Record<string, string> = { 'content-type': MIME[path.extname(f)] ?? 'application/octet-stream', etag: tag, 'cache-control': /-[\w-]{8}\.(js|css|wasm|woff2)$/.test(f) ? 'public, max-age=31536000, immutable' : 'no-cache', 'x-content-type-options': 'nosniff' };
+    if (q.headers['if-none-match'] === tag) { a.writeHead(304, hd).end(); return; } hd['content-length'] = String(st.size); a.writeHead(200, hd); if (q.method === 'HEAD') a.end(); else createReadStream(f).pipe(a);
+  });
+  const urls = () => Object.values(networkInterfaces()).flat().filter(i => i && i.family === 'IPv4' && !i.internal).map(i => `http://${i!.address}:${(http.address() as any)?.port ?? port}`);
+  const wss = new WebSocketServer({ server: http, path: '/ws', maxPayload: 400_000 }); const tx = (w: WebSocket | undefined, m: ServerMsg) => { if (w?.readyState === 1) w.send(JSON.stringify(m)); };
+  const all = (r: Room, m: ServerMsg, not?: string) => { for (const p of r.pls.values()) if (p.info.id !== not) tx(p.ws, m); };
+  const info = (r: Room): RoomInfo => ({ code: r.code, players: [...r.pls.values()].map(p => p.info), started: !!r.s, opts: r.opts, urls: urls() });
+  const online = (r: Room) => [...r.pls.values()].filter(p => p.info.online);
+  const vote = (r: Room) => { const v = r.votes; if (!v) return; const o = online(r); const n = o.filter(p => v.ids.has(p.info.id)).length; if (o.length && n >= o.length) { r.votes = null; for (const p of o) tx(p.ws, { k: 'vote', what: v.what, n: 0, of: 0, mine: false }); act(r, v.a, ''); } else for (const p of o) tx(p.ws, { k: 'vote', what: v.what, n, of: o.length, mine: v.ids.has(p.info.id) }); };
+  const act = (r: Room, a: Action, by: string) => { if (!r.s) return; try { const x = reduce(r.s, a); r.s = x.s; r.dirty = true; r.touched = Date.now(); all(r, { k: 'state', s: x.s, ev: x.ev, by }); } catch (e) { console.error('Aktion abgelehnt:', (e as Error).message); } };
+  const host = (r: Room) => { const o = online(r); if (!o.some(p => p.info.host)) { r.pls.forEach(p => (p.info.host = false)); if (o[0]) o[0].info.host = true; } };
+  wss.on('connection', ws => {
+    let r: Room | null = null, me: Pl | null = null; let first = setTimeout(() => ws.close(), 10_000); (ws as any).alive = true; ws.on('pong', () => ((ws as any).alive = true));
+    const enter = (room: Room, name: string, tok?: string) => {
+      let p = tok ? [...room.pls.values()].find(x => x.token === tok) : undefined; if (p) { if (p.ws && p.ws !== ws) p.ws.close(); p.info.online = true; p.left = undefined; } else {
+        for (const x of room.pls.values()) if (!x.info.online && room.pls.size >= 4 && Date.now() - (x.left ?? 0) > 60_000) { room.pls.delete(x.info.id); break; } if (room.pls.size >= 4) { tx(ws, { k: 'err', text: 'Dieser Raum ist voll (höchstens vier Personen).', fatal: true }); return; }
+        const used = new Set([...room.pls.values()].map(x => x.info.col)); let nm = cleanName(name); for (let i = 2; [...room.pls.values()].some(x => x.info.name === nm); i++) nm = cleanName(name).slice(0, 15) + ' ' + i; p = { info: { id: randomBytes(4).toString('hex'), name: nm, ready: false, online: true, host: false, col: [0, 1, 2, 3].find(c => !used.has(c))! }, token: randomBytes(16).toString('hex'), n: 0, t: 0 }; room.pls.set(p.info.id, p); }
+      p.ws = ws; r = room; me = p; clearTimeout(first); host(room); room.touched = Date.now(); tx(ws, { k: 'you', id: p.info.id, token: p.token, code: room.code }); all(room, { k: 'room', r: info(room) }); if (room.s) tx(ws, { k: 'state', s: room.s, ev: [], by: '', full: true }); vote(room);
+    };
+    ws.on('message', raw => {
+      let m: ClientMsg; try { m = JSON.parse(String(raw)); } catch { return; } if (!m || typeof m !== 'object') return; const now = Date.now(); if (me) { if (now - me.t > 1000) { me.t = now; me.n = 0; } if (++me.n > 90) return; }
+      if (m.k === 'hb') { tx(ws, { k: 'hb', t: Number(m.t) || 0 }); return; }
+      if (!r || !me) {
+        if (m.k === 'create') { if (rooms.size > 500) { tx(ws, { k: 'err', text: 'Der Server ist voll.', fatal: true }); return; } let c = ''; do c = Array.from({ length: 4 }, () => ABC[randomInt(ABC.length)]).join(''); while (rooms.has(c)); const room: Room = { code: c, pls: new Map(), opts: cleanOpts(m.opts), s: null, votes: null, touched: now, dirty: false };
+          if (m.save) { const t = m.save as any; if (typeof t.level === 'number' && levelOf(t.level) && t.puzzles && Array.isArray(t.inv)) { const base = newGame({ ...room.opts, diff: t.diff }); (room as any).pre = { ...base, ...t, coop: true }; } } rooms.set(c, room); enter(room, m.name); }
+        else if (m.k === 'join') { const room = rooms.get(String(m.code ?? '').toUpperCase()); if (!room) tx(ws, { k: 'err', text: 'Diesen Raum gibt es nicht. Bitte den Code prüfen.', fatal: true }); else enter(room, m.name, typeof m.token === 'string' ? m.token : undefined); } return;
+      }
+      switch (m.k) {
+        case 'ready': me.info.ready = !!m.v; all(r, { k: 'room', r: info(r) }); break;
+        case 'opts': if (me.info.host && !r.s) { r.opts = cleanOpts(m.opts); all(r, { k: 'room', r: info(r) }); } break;
+        case 'start': { if (!me.info.host || r.s) break; const w = online(r).filter(p => !p.info.ready && p !== me); if (w.length) { tx(ws, { k: 'err', text: `Noch nicht bereit: ${w.map(p => p.info.name).join(', ')}.` }); break; } r.s = (r as any).pre ?? newGame(r.opts); r.dirty = true; all(r, { k: 'room', r: info(r) }); all(r, { k: 'state', s: r.s!, ev: [], by: '', full: true }); break; }
+        case 'act': { const a = m.a as Action; if (!a || typeof a !== 'object' || a.t === 'tick' || !r.s) break; if (a.t === 'leave' || a.t === 'level' || a.t === 'restart' || a.t === 'opt') { const what = a.t; const k = JSON.stringify(a); if (!r.votes || JSON.stringify(r.votes.a) !== k) r.votes = { what, ids: new Set(), a }; r.votes.ids.add(me.info.id); vote(r); break; } act(r, a, me.info.id); break; }
+        case 'pos': if (Array.isArray(m.p) && m.p.length === 5 && m.p.every(v => typeof v === 'number' && isFinite(v) && Math.abs(v) < 500)) all(r, { k: 'pos', id: me.info.id, p: m.p }, me.info.id); break;
+        case 'chat': { const t = String(m.text ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 240); if (t) all(r, { k: 'chat', id: me.info.id, name: me.info.name, text: t }); break; }
+        case 'ping': if (Array.isArray(m.p) && m.p.length === 3 && m.p.every(v => typeof v === 'number' && isFinite(v))) all(r, { k: 'ping', id: me.info.id, p: m.p, kind: String(m.kind).slice(0, 20) }); break;
+        case 'leave': r.pls.delete(me.info.id); me.ws = undefined; { const q = r; r = null; me = null; host(q); if (!q.pls.size) { rooms.delete(q.code); try { unlinkSync(path.join(data, q.code + '.json')); } catch { /* war nie gespeichert */ } } else { all(q, { k: 'room', r: info(q) }); vote(q); } } ws.close(); break;
+      }
+    });
+    ws.on('close', () => { clearTimeout(first); if (r && me && me.ws === ws) { me.info.online = false; me.info.ready = false; me.ws = undefined; me.left = Date.now(); host(r); all(r, { k: 'room', r: info(r) }); vote(r); } }); ws.on('error', () => 0);
+  });
+  let n = 0; const clock = setInterval(() => { n++; for (const r of rooms.values()) { if (r.s && online(r).length) { const x = reduce(r.s, { t: 'tick', s: 1 }); r.s = x.s; if (x.ev.length) all(r, { k: 'state', s: r.s, ev: x.ev, by: '' }); else if (n % 5 === 0) all(r, { k: 'clock', e: r.s.elapsed, l: r.s.levelTime[r.s.level] ?? 0 }); if (n % 20 === 0) r.dirty = true; } if (r.dirty && n % 3 === 0) persist(r); if (!r.s && !online(r).length && Date.now() - r.touched > 36e5) rooms.delete(r.code); } if (n % 20 === 0) for (const w of wss.clients) { if (!(w as any).alive) { w.terminate(); continue; } (w as any).alive = false; w.ping(); } }, 1000);
+  return new Promise<{ port: number; urls: string[]; close: () => Promise<void> }>((ok, no) => { http.on('error', no); http.listen(port, () => ok({ port: (http.address() as any).port, urls: urls(), close: async () => { clearInterval(clock); for (const r of rooms.values()) if (r.s) persist(r); for (const w of wss.clients) w.terminate(); await new Promise(x => http.close(x)); } })); });
+}
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) start().then(s => { console.log(`\n  ABYSSIA läuft.\n\n  Auf diesem PC:          http://localhost:${s.port}`); for (const u of s.urls) console.log(`  Handy und andere PCs:   ${u}`); console.log('\n  Zum Beenden dieses Fenster schließen oder Strg+C drücken.\n'); }).catch(e => { console.error(e.code === 'EADDRINUSE' ? '\n  Der Anschluss ist schon belegt. Läuft Abyssia bereits in einem anderen Fenster?\n' : e); process.exit(1); });
