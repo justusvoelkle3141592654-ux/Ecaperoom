@@ -83,4 +83,10 @@ def amb():
     puls=sum(np.exp(-((t%4-c)/.16)**2)*g for c,g in ((.5,1),(1.0,.6))); y=(np.sin(2*np.pi*55*t)+.5*np.sin(2*np.pi*82.5*t)+.25*np.sin(2*np.pi*110*t))*(.35+.65*puls); mp3(norm(np.array([y+fir(rauschen(L),hi=300)*1.2]*2),.05),O+'amb/kern.mp3',80,True)
     loops({'amb/garten.mp3':20,'amb/wasserfall.mp3':10,'amb/saal.mp3':16,'amb/kuppel.mp3':16,'amb/kern.mp3':16})
     J=ir(2.4); tr=Track(3.4); [tr.add(harp(m,2.4,.5),k*.09,-.5+k*.08) for k,m in enumerate((60,64,67,71,72,76,79,83,84,88))]; [tr.add(celesta(m,2,.25),.9+k*.12,.4) for k,m in enumerate((84,88,91))]; mp3(norm(verb(tr.b,J,.4,1.2),None,.8),O+'sfx/garten_auf.mp3',96)
-{'garten':garten,'konzert':konzert,'sterne':sterne,'herz':herz,'finale':lambda:herz('finale'),'toene':toene,'amb':amb}[sys.argv[1]]()
+def wal():
+    '''Walgesang: weiche, gleitende Töne mit langem Nachhall.'''
+    tr=Track(9.5)
+    for at,d,f0,f1,g in ((0,1.0,170,330,.8),(1.35,.9,190,340,.75),(2.6,1.0,180,300,.8),(4.3,1.9,330,150,1),(6.5,2.1,300,118,1)):
+        q=T(d); u=q/d; f=f0*(f1/f0)**(u**1.4)*(1+.012*np.sin(2*np.pi*5.2*q)); ph=2*np.pi*np.cumsum(f)/SR; y=(np.sin(ph)+.45*np.sin(2*ph+.4)+.22*np.sin(3*ph)+.1*np.sin(4.01*ph))*np.sin(np.pi*np.minimum(1,u))**.7; tr.add(y,at,0,g*.5)
+    mp3(norm(verb(tr.b,ir(4.5),.65,3),None,.8),O+'sfx/wal.mp3',96)
+{'wal':wal,'garten':garten,'konzert':konzert,'sterne':sterne,'herz':herz,'finale':lambda:herz('finale'),'toene':toene,'amb':amb}[sys.argv[1]]()

@@ -2,7 +2,7 @@ import { UniversalCamera, Vector3, PhysicsCharacterController, CharacterSupporte
 import { settings } from '../settings';
 import { input } from './input';
 export type Mode = 'free' | 'guided' | 'comfort';
-export interface View { id: string; title: string; eye: number[]; look: number[] }
+export interface View { id: string; title: string; eye: number[]; look: number[]; floor?: number }
 /** Ich-Perspektive mit Havok-Figur, geführte Blickpunkte und Komfortmodus. */
 export class Player {
   cam: UniversalCamera; ctl?: PhysicsCharacterController; yaw = 0; pitch = 0; vel = Vector3.Zero(); frozen = false; step = 0; onStep?: () => void; private bob = 0; feet = new Vector3(); private tween?: { t: number; d: number; p0: Vector3; p1: Vector3; y0: number; y1: number; a0: number; a1: number; done?: () => void }; closeup: View | null = null; private back?: { p: Vector3; y: number; a: number }; atView = 'start'; eyeH = 1.66;
@@ -15,7 +15,7 @@ export class Player {
   private fly(p: Vector3, y: number, a: number, done?: () => void) { const c = this.cam.position; let dy = y - this.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); const d = settings.moveMode === 'comfort' || settings.reduceMotion ? .001 : Math.min(1.4, .5 + Vector3.Distance(c, p) * .11); this.tween = { t: 0, d, p0: c.clone(), p1: p, y0: this.yaw, y1: this.yaw + dy, a0: this.pitch, a1: a, done }; }
   focus(v: View) { if (!this.closeup) this.back = { p: this.cam.position.clone(), y: this.yaw, a: this.pitch }; this.closeup = v; const e = new Vector3(...(v.eye as [number, number, number])); const asp = this.scene.getEngine().getAspectRatio(this.cam), l = new Vector3(...(v.look as [number, number, number])); if (asp < 1.25) e.addInPlace(e.subtract(l).scale(Math.min(1, (1.25 / asp - 1) * .75))); const d = this.dir(v.look, e); this.fly(e, d.y, d.a); }
   unfocus() { if (!this.closeup) return; this.closeup = null; const b = this.back!; this.fly(b.p, b.y, b.a); }
-  goto(v: View) { this.atView = v.id; const e = new Vector3(...(v.eye as [number, number, number])), d = this.dir(v.look, e); e.y = this.feet.y + this.eyeH; this.fly(e, d.y, d.a, () => { this.feet.set(e.x, this.feet.y, e.z); this.ctl!.setPosition(new Vector3(e.x, this.feet.y + .88, e.z)); }); }
+  goto(v: View) { this.atView = v.id; const e = new Vector3(...(v.eye as [number, number, number])), d = this.dir(v.look, e); const fy = v.floor ?? 0; e.y = fy + this.eyeH; this.fly(e, d.y, d.a, () => { this.feet.set(e.x, fy, e.z); this.ctl!.setPosition(new Vector3(e.x, fy + .9, e.z)); }); }
   get busy() { return !!this.tween; }
   look(dx: number, dy: number) { if (this.tween || this.frozen) return; const k = (this.closeup ? .35 : 1) * settings.sens; this.yaw += dx * k; this.pitch = Scalar.Clamp(this.pitch - dy * k * (settings.invertY ? -1 : 1), -1.45, 1.45); }
   update(dt: number) {

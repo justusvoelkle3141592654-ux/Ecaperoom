@@ -1,4 +1,4 @@
-import './draw2';
+import './draw2'; import './draw3'; import './draw4';
 import { Engine } from '@babylonjs/core';
 import '@fontsource/poiret-one'; import '@fontsource/josefin-sans'; import '@fontsource/courier-prime'; import '@fontsource/courier-prime/700.css'; import '@fontsource/caveat'; import '@fontsource/la-belle-aurore'; import '@fontsource-variable/source-sans-3'; import './ui/style.css';
 import '../shared/levels'; import { LEVELS, P, TIME_LIMITS, levelOf, newGame, type GameState, type NewOpts } from '../shared/core'; import { COLORS } from '../shared/net';

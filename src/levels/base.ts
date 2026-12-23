@@ -48,6 +48,8 @@ export abstract class Basis implements LevelView {
   }
   protected fertigText = 'Der Weg nach unten ist frei.';
   private vorn(n: any) { const q = n.rotationQuaternion; const v = new Vector3(0, 0, 1); return q ? v.applyRotationQuaternion(q) : v; }
+  /** Unsichtbare, größere Trefferfläche um ein kleines Bedienteil. */
+  protected griff(n: string, d: number) { const k = this.w.node(n) as any; if (!k) return; const b = k.getHierarchyBoundingVectors(), m = MeshBuilder.CreateSphere('griff', { diameter: d, segments: 6 }, this.w.scene); m.position = b.min.add(b.max).scale(.5); m.setParent(k); m.visibility = 0; }
   // ---- Hilfen für bewegte Lichter und Teilchen
   protected leucht(n: string, c: [number, number, number], a = 1) { const m = new StandardMaterial(n, this.w.scene); m.disableLighting = true; m.emissiveColor = new Color3(...c); m.alpha = a; m.backFaceCulling = false; if (a < 1) m.alphaMode = 1; return m; }
   protected strahlMesh(n: string, pts: Vector3[], r: number, c: [number, number, number], a = .8) { this.w.scene.getMeshByName(n)?.dispose(false, true); const m = MeshBuilder.CreateTube(n, { path: pts, radius: r, tessellation: 8, cap: Mesh.CAP_ALL }, this.w.scene); m.material = this.leucht(n + '_m', c, a); m.isPickable = false; return m; }

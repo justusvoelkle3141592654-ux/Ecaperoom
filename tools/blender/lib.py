@@ -215,9 +215,9 @@ def collider(sx, sy, sz, x=0, y=0, z=0):
     info['colliders'].append([*gl(c), sx*s, sz*s, sy*s, round(m.to_euler().z, 4)])
 def anchor(name, x=0, y=0, z=0):
     m = _frame[-1]; info['anchors'][name] = [*gl(m @ Vector((x, y, z))), round(m.to_euler().z, 4)]
-def view(id, title, eye, look):
+def view(id, title, eye, look, floor=None):
     """Blickpunkt für geführte Bewegung und Nahansichten."""
-    m = _frame[-1]; info['views'].append({'id': id, 'title': title, 'eye': gl(m @ Vector(eye)), 'look': gl(m @ Vector(look))})
+    m = _frame[-1]; info['views'].append({'id': id, 'title': title, 'eye': gl(m @ Vector(eye)), 'look': gl(m @ Vector(look)), **({'floor': floor} if floor is not None else {})})
 _ph = {}
 def ph(model, faces=4000, only=None, skip=None):
     """Importiert ein Poly-Haven-Modell (reduziert) als Mesh-Datenblock, zentriert, Unterkante z=0."""
@@ -265,7 +265,7 @@ def prop(model, x=0, y=0, z=0, rz=0, s=1, faces=4000, col=True, only=None, rx=0,
             if col: collider(d.x, d.y, d.z)
     return d
 def _add(me):
-    t = target(); c = me.copy(); c.transform(_frame[-1]); t.from_mesh(c); bpy.data.meshes.remove(c)
+    t = target(); c = me.copy(); c.transform(_frame[-1]); c.flip_normals() if _frame[-1].determinant() < 0 else None; t.from_mesh(c); bpy.data.meshes.remove(c)
 
 # ---------------------------------------------------------------- Ausgabe
 def finish(vc_subdiv=None):

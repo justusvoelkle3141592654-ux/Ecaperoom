@@ -16,6 +16,7 @@ def run(name, build, amb=None, env_at=(0, 0, 2.2), previews=None):
         for f in bm.faces: f.material_index = used.index(f.material_index)
         bm.to_mesh(me); bm.free(); [me.materials.append(M(matlist[u])) for u in used]; o = bpy.data.objects.new(f'GLASS_{z}', me); bpy.context.scene.collection.objects.link(o); G.append(o)
     allo = objs['LM']+objs['VC']+objs['PART']
+    for o in allo: o.hide_render = o.name.startswith('o5_f')
     print('Flächen', {k: sum(len(o.data.polygons) for o in v) for k, v in objs.items()}, 'Punkte', sum(len(o.data.vertices) for o in allo))
     s = setup_cycles(samples)
     for o in G: o.hide_render = True
@@ -45,12 +46,19 @@ def run(name, build, amb=None, env_at=(0, 0, 2.2), previews=None):
         T('Vorschau'); return
     json.dump(info, open(f'{out}/info.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     light_uv(objs['LM']); T('Lightmap-UV')
-    hidden = [o for o in objs['PART'] if o.name.startswith('lib_')]; vc = objs['VC']+[o for o in objs['PART'] if o not in hidden]
+    hidden = [o for o in objs['PART'] if o.name.startswith('lib_')]; vc = objs['VC']+[o for o in objs['PART'] if o not in hidden]; zweit = [o for o in vc if o.name.startswith('o5_f')]; erst = [o for o in vc if o.name.startswith('o5_r')]; haupt = [o for o in vc if o not in zweit]
     if '--nobake' not in sys.argv:
         for k in 'AB':
             state(k); render_env(env_at, f'{out}/env{k}.hdr', 512, 64); T('env '+k)
-            bake_materials(True); s.cycles.samples = samples; bake_lm(objs['LM'], size, f'{tmp}/lm{k}.npy'); T('Lightmap '+k); s.cycles.samples = 64; bake_vc(vc, k); bake_materials(False); T('Punktlicht '+k)
+            bake_materials(True); s.cycles.samples = samples; bake_lm(objs['LM'], size, f'{tmp}/lm{k}.npy'); T('Lightmap '+k); s.cycles.samples = 64; [setattr(o, 'hide_render', True) for o in zweit]; bake_vc(haupt, k)
+            if zweit:       # Austauschstücke stehen am selben Platz und werden getrennt gebacken
+                for o in zweit: o.hide_render = False
+                for o in erst: o.hide_render = True
+                bake_vc(zweit, k)
+                for o in erst: o.hide_render = False
+            [setattr(o, 'hide_render', True) for o in zweit]; bake_materials(False); T('Punktlicht '+k)
         merge_vc(vc)
+    for o in zweit: o.hide_render = False
     # bewegliche Bibliotheksteile: neutrales Licht
     export(objs['LM']+vc+hidden+G, f'{out}/{name}.glb'); T('exportiert')
     if '--nobake' not in sys.argv: subprocess.run([sys.executable, os.path.join(ROOT, 'tools/blender/encode_lm.py'), name], check=True)
