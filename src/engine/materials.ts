@@ -1,4 +1,5 @@
 import { Color3, PBRMaterial, Texture, type Scene, type BaseTexture, Constants } from '@babylonjs/core';
+import F from './farben.json';
 import { BakedLight, type BakeKind } from './light';
 interface Def { t?: string; c?: [number, number, number]; m?: number; r?: number; n?: number; s?: number; keepMetal?: boolean; tex?: boolean; sheen?: [number, number, number]; e?: [number, number, number]; a?: number; coat?: number }
 const D: Record<string, Def> = {
@@ -36,7 +37,7 @@ export class Materials {
     } else if (name === 'floor_hall') {
       m.albedoTexture = this.texture('assets/tex/floor_hall_diff.webp', true); this.arm(m, this.texture('assets/tex/floor_hall_arm.webp')); m.metallic = 1; m.roughness = 1; if (this.q.clearcoat) { m.clearCoat.isEnabled = true; m.clearCoat.intensity = .5; m.clearCoat.roughness = .06; }
     } else {
-      const d = D[name] ?? { c: [.6, .55, .5] }; const c = d.c ?? [1, 1, 1]; m.albedoColor = new Color3(...c); m.metallic = d.m ?? 0; m.roughness = d.r ?? .8;
+      const d = D[name] ?? { c: [.6, .55, .5] }; let c = d.c ?? [1, 1, 1]; const zi = (F.ziel as any)[name], av = d.t && d.tex !== false ? (F.avg as any)[d.t] : null; if (zi && av) c = zi.map((v: number, i: number) => Math.min(24, v * 1.25 / av[i])) as any; m.albedoColor = new Color3(...c); m.metallic = d.m ?? 0; m.roughness = d.r ?? .8;
       if (d.t) { if (d.tex !== false) m.albedoTexture = this.texture(`assets/tex/${d.t}_diff.webp`, true); this.arm(m, this.texture(`assets/tex/${d.t}_arm.webp`)); if (!d.keepMetal) m.useMetallnessFromMetallicTextureBlue = false; else m.metallic = 1; if (this.q.normals) { m.bumpTexture = this.texture(`assets/tex/${d.t}_nor.webp`); m.bumpTexture.level = d.n ?? 1; this.gl(m); } }
       if (d.sheen && this.q.clearcoat) { m.sheen.isEnabled = true; m.sheen.color = new Color3(...d.sheen); m.sheen.roughness = .5; }
       if (d.coat && this.q.clearcoat) { m.clearCoat.isEnabled = true; m.clearCoat.intensity = d.coat; m.clearCoat.roughness = .12; }

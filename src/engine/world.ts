@@ -16,10 +16,10 @@ export class World {
   private rots = new Map<string, Anim>(); private movs = new Map<string, Mover>(); private cvs = new Map<string, { t: DynamicTexture; key: string }>(); private doors = new Map<string, { bodies: PhysicsBody[]; open: boolean; pos: Vector3 }>(); private lastEnv = -1; off?: () => void;
   constructor(public engine: Engine, public tier: Tier) {
     this.q = QUALITY[tier]; const s = (this.scene = new Scene(engine)); s.useRightHandedSystem = true; s.clearColor = new Color4(.004, .03, .045, 1); s.skipPointerMovePicking = true; s.autoClear = true; this.res = new DynRes(engine, this.q, settings.autoRes); this.player = new Player(s);
-    const ip = s.imageProcessingConfiguration; ip.toneMappingEnabled = true; ip.toneMappingType = ImageProcessingConfiguration.TONEMAPPING_ACES; ip.contrast = 1.12;
+    const ip = s.imageProcessingConfiguration; ip.toneMappingEnabled = true; ip.toneMappingType = ImageProcessingConfiguration.TONEMAPPING_KHR_PBR_NEUTRAL; ip.contrast = 1.06;
     this.off = onSettings(() => { this.res.auto = settings.autoRes; this.applyLook(); }); this.applyLook();
   }
-  applyLook() { this.scene.imageProcessingConfiguration.exposure = 1.25 * settings.bright; this.player.cam.fov = settings.fov * Math.PI / 180; if (this.pipe) this.pipe.depthOfFieldEnabled = settings.dof && this.tier >= 3 && !!this.player.closeup; }
+  applyLook() { this.scene.imageProcessingConfiguration.exposure = 1.15 * settings.bright; this.player.cam.fov = settings.fov * Math.PI / 180; if (this.pipe) this.pipe.depthOfFieldEnabled = settings.dof && this.tier >= 3 && !!this.player.closeup; }
   async physics() { hk ??= await HavokPhysics({ locateFile: () => havokWasm }); this.scene.enablePhysics(new Vector3(0, -9.81, 0), new HavokPlugin(true, hk)); }
   async load(level: string, prog: (f: number, t: string) => void) {
     MeshoptCompression.Configuration = { decoder: { url: new URL('assets/meshopt_decoder.js', location.href).href } } as any;
@@ -27,20 +27,20 @@ export class World {
     const mk = (k: string) => { const t = new HDRCubeTexture(`assets/${level}/env${k}.hdr`, this.scene, this.q.env, false, true, false, true, undefined, undefined, false, true); return t; }; this.envA = mk('A'); this.envB = mk('B'); this.scene.environmentTexture = this.envA;
     const fill = new HemisphericLight('fill', new Vector3(0, 1, 0), this.scene); fill.intensity = 0; // hält Glanz-Defines stabil
     const r = await SceneLoader.ImportMeshAsync('', `assets/${level}/${level}${this.q.lite ? '_lite' : ''}.glb`, '', this.scene, e => { if (e.lengthComputable) prog(.12 + .5 * e.loaded / e.total, 'Räume werden geladen'); });
-    prog(.65, 'Materialien werden aufgetragen'); const cv = new Color3(1, 1, 1); void cv;
+    prog(.65, 'Materialien werden aufgetragen'); const olds = new Set<any>();
     for (const n of [...r.transformNodes, ...r.meshes]) { if (!this.nodes.has(n.name)) this.nodes.set(n.name, n as TransformNode); }
     for (const m of r.meshes as Mesh[]) {
       if (!m.getTotalVertices()) continue; const root = this.top(m); const nm = root.name; const kind: BakeKind = nm.startsWith('LM_') ? 'LM' : nm.startsWith('lib_') || nm.startsWith('GLASS') ? 'none' : m.isVerticesDataPresent('color') ? 'VC' : 'none'; m.useVertexColors = false; (m as any).hasVertexAlpha = false;
       const mn = m.material?.name ?? 'black'; if (nm.startsWith('LM_') && mn === 'floor_hall') this.floorUV(m);
-      const old = m.material; if (nm.startsWith('cv_') || nm.startsWith('co_dest')) { /* Zeichenfläche folgt später */ } else m.material = this.mats.get(mn, kind); old?.dispose(false, true); m.receiveShadows = true; m.isPickable = !/^GLASS/.test(nm);
+      const old = m.material; if (nm.startsWith('cv_') || nm.startsWith('co_dest')) { /* Zeichenfläche folgt später */ } else m.material = this.mats.get(mn, kind); if (old) olds.add(old); m.receiveShadows = true; m.isPickable = !/^GLASS/.test(nm);
       if (/^(LM|VC|GLASS)_/.test(nm)) { m.computeWorldMatrix(true); m.freezeWorldMatrix(); m.doNotSyncBoundingInfo = true; } if (nm.startsWith('lib_')) m.setEnabled(false);
       if (nm.startsWith('LM_')) { const a = new PhysicsAggregate(m, PhysicsShapeType.MESH, { mass: 0, friction: .6 }, this.scene); void a; }
     }
-    for (const c of this.info.colliders) this.boxBody(c[0], c[1], c[2], c[3], c[4], c[5], c[6]);
+    olds.forEach(o => o.dispose(false, true)); for (const c of this.info.colliders) this.boxBody(c[0], c[1], c[2], c[3], c[4], c[5], c[6]);
     for (const [n, node] of this.nodes) if (n.startsWith('dyn_')) this.dynamic(node as Mesh);
     this.lamp = new SpotLight('lampe', new Vector3(0, 1.6, 0), new Vector3(0, 0, -1), 1.1, 9, this.scene); this.lamp.intensity = 0; this.lamp.diffuse = new Color3(1, .86, .66); this.lamp.range = 16;
     if (this.q.shadow) { this.lamp.shadowMinZ = .15; this.lamp.shadowMaxZ = 14; this.shadow = new ShadowGenerator(this.q.shadow, this.lamp); this.shadow.usePercentageCloserFiltering = true; this.shadow.bias = .0008; this.shadow.normalBias = .01; for (const m of r.meshes) if (m.getTotalVertices() && !/^(GLASS|lib_|cv_)/.test(this.top(m).name)) this.shadow.addShadowCaster(m, false); this.shadow.getShadowMap()!.refreshRate = 0; }
-    this.ocean = new Ocean(this.scene, this.q, () => !settings.particles || settings.reduceMotion); prog(.75, 'Die Stadt erscheint'); await this.ocean.city(); this.ocean.halos(this.info.halos); this.post(); prog(.85, 'Licht wird abgestimmt'); this.wave(0);
+    this.ocean = new Ocean(this.scene, this.q, () => !settings.particles || settings.reduceMotion); prog(.75, 'Die Stadt erscheint'); await this.ocean.city(); this.scene.meshes.filter(m => m.name.startsWith('station_ext')).forEach(m => m.setEnabled(false)); this.ocean.halos(this.info.halos); this.post(); prog(.85, 'Licht wird abgestimmt'); this.wave(0);
   }
   private top(m: AbstractMesh | TransformNode): TransformNode { let n: any = m; while (n.parent && n.parent.name !== '__root__' && n.parent.name !== 'Scene') n = n.parent; return n; }
   private floorUV(m: Mesh) { const u = m.getVerticesData('uv')!; for (let i = 0; i < u.length; i += 2) { u[i] = (u[i] + 8) / 16; u[i + 1] = 1 - (1 - u[i + 1] + 15) / 30; } m.setVerticesData('uv', u); }
@@ -50,7 +50,7 @@ export class World {
   }
   boxBody(x: number, y: number, z: number, sx: number, sy: number, sz: number, ry = 0) { const n = new TransformNode('col', this.scene); n.position.set(x, y, z); n.rotationQuaternion = Quaternion.RotationAxis(Y, ry); const b = new PhysicsBody(n, PhysicsMotionType.STATIC, false, this.scene); const s = new PhysicsShapeBox(Vector3.Zero(), Quaternion.Identity(), new Vector3(sx, sy, sz), this.scene); b.shape = s; b.setMassProperties({ mass: 0 }); return b; }
   private dynamic(m: Mesh) {
-    m.setParent(null); const ms = m.getTotalVertices() ? [m] : (m.getChildMeshes() as Mesh[]); let lo = new Vector3(1e9, 1e9, 1e9), hi = lo.scale(-1); const inv = Matrix.Invert(m.computeWorldMatrix(true)); for (const c of ms) { const b = c.getBoundingInfo().boundingBox.vectorsWorld; for (const v of b) { const l = Vector3.TransformCoordinates(v, inv); lo = Vector3.Minimize(lo, l); hi = Vector3.Maximize(hi, l); } } const e = hi.subtract(lo), c = hi.add(lo).scale(.5); const vol = e.x * e.y * e.z;
+    m.setParent(null); const ms = (m as any).getTotalVertices?.() ? [m] : (m.getChildMeshes() as Mesh[]); let lo = new Vector3(1e9, 1e9, 1e9), hi = lo.scale(-1); const inv = Matrix.Invert(m.computeWorldMatrix(true)); for (const c of ms) { const b = c.getBoundingInfo().boundingBox.vectorsWorld; for (const v of b) { const l = Vector3.TransformCoordinates(v, inv); lo = Vector3.Minimize(lo, l); hi = Vector3.Maximize(hi, l); } } const e = hi.subtract(lo), c = hi.add(lo).scale(.5); const vol = e.x * e.y * e.z;
     const a = new PhysicsAggregate(m, PhysicsShapeType.BOX, { mass: Math.min(14, Math.max(.4, vol * 260)), friction: .7, restitution: .12, extents: e, center: c }, this.scene); a.body.setLinearDamping(.15); a.body.setAngularDamping(.5); this.dyn.push({ m, a }); (m as any).dyn = true;
   }
   grab(m: Mesh | null) { this.held = m ? this.dyn.find(d => d.m === m) ?? null : null; if (this.held) this.held.a.body.setGravityFactor(0); }
@@ -63,7 +63,7 @@ export class World {
   show(n: string, on: boolean) { this.nodes.get(n)?.setEnabled(on); }
   canvas(n: string, w: number, h: number, key: string, draw: (g: C2, w: number, h: number) => void, emissive = .1) {
     let c = this.cvs.get(n); if (c?.key === key) return; const m = this.nodes.get(n) as Mesh; if (!m) return;
-    if (!c) { const t = new DynamicTexture(n, { width: w, height: h }, this.scene, true); t.anisotropicFilteringLevel = 8; const mt = new PBRMaterial('m_' + n, this.scene); mt.albedoTexture = t; mt.metallic = 0; mt.roughness = .62; mt.emissiveTexture = t; mt.emissiveColor = new Color3(emissive, emissive, emissive); mt.backFaceCulling = false; const ms = m.getTotalVertices() ? [m] : (m.getChildMeshes() as Mesh[]); const hasC = ms.every(x => x.isVerticesDataPresent('color')); new BakedLight(mt, hasC ? 'VC' : 'none', undefined, undefined, false); ms.forEach(x => (x.material = mt)); c = { t, key: '' }; this.cvs.set(n, c); }
+    if (!c) { const t = new DynamicTexture(n, { width: w, height: h }, this.scene, true); t.anisotropicFilteringLevel = 8; const mt = new PBRMaterial('m_' + n, this.scene); mt.albedoTexture = t; mt.metallic = 0; mt.roughness = .62; mt.emissiveTexture = t; mt.emissiveColor = new Color3(emissive, emissive, emissive); mt.backFaceCulling = false; const ms = (m as any).getTotalVertices?.() ? [m] : (m.getChildMeshes() as Mesh[]); const hasC = ms.every(x => x.isVerticesDataPresent('color')); new BakedLight(mt, hasC ? 'VC' : 'none', undefined, undefined, false); ms.forEach(x => (x.material = mt)); c = { t, key: '' }; this.cvs.set(n, c); }
     c.key = key; const g = c.t.getContext() as unknown as C2; g.save(); g.clearRect(0, 0, w, h); draw(g, w, h); g.restore(); c.t.update(false);
   }
   /** Klont ein Bibliotheksteil an einen Anker (lokale Lage in Metern: rechts, oben, vor). */
