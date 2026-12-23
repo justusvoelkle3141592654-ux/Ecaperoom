@@ -1,0 +1,8 @@
+// Prüft je Level: ist jedes Schriftstück, jeder Gegenstand und jedes Geheimnis im Spiel erreichbar?  npx tsx tools/check-content.ts
+import '../shared/levels'; import { readFileSync, existsSync } from 'node:fs'; import { LEVELS } from '../shared/core';
+let bad = 0; for (const l of LEVELS) { const src = readFileSync(`shared/${l.key}.ts`, 'utf8'); const view = existsSync(`src/levels/${l.key}.ts`) ? readFileSync(`src/levels/${l.key}.ts`, 'utf8') : ''; const info = `public/assets/${l.key}/info.json`, inf = existsSync(info) ? readFileSync(info, 'utf8') : ''; const glb = `public/assets/${l.key}/${l.key}.glb`; let nodes: string[] = []; if (existsSync(glb)) { const b = readFileSync(glb); nodes = (JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString()).nodes ?? []).map((n: any) => n.name ?? ''); } const has = (i: string) => src.includes(`doc('${i}')`) || Object.values(l.pickups).some(p => p.doc === i) || l.secrets.some(x => x.doc === i) || view.includes(`'${i}'`) || nodes.includes('doc_' + i) || inf.includes(i);
+  for (const d of l.docs) if (!has(d.id)) { bad++; console.log(l.key, 'Schriftstück ohne Fundort:', d.id, d.kind); }
+  for (const i of l.items) if (!src.includes(`give('${i.id}')`) && !Object.values(l.pickups).some(p => p.item === i.id) && !l.combos.some(c => c.out === i.id) && !l.secrets.some(x => x.give?.includes(i.id))) { bad++; console.log(l.key, 'Gegenstand ohne Fundort:', i.id); }
+  for (const x of l.secrets) if (!view.includes(x.id)) { bad++; console.log(l.key, 'Geheimnis ohne Ort in der Ansicht:', x.id); }
+  console.log(l.key, l.puzzles.length, 'Rätsel,', l.docs.length, 'Schriftstücke,', l.items.length, 'Gegenstände,', l.secrets.length, 'Geheimnisse'); }
+process.exit(bad ? 1 : 0);
