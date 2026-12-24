@@ -37,3 +37,7 @@ input[type=text], input[type=number], select, textarea { background: #061a21; bo
 @media (max-height: 480px) { .menu h1 { font-size: 2.6rem; } .menu .sub { margin-bottom: .6rem; } .menu nav { grid-template-columns: repeat(3, auto); } .menu .foot { margin-top: .5rem; } .subs { bottom: 3.8rem; } .stick { width: 7rem; height: 7rem; } .hud .tuse button { min-width: 3.6rem; min-height: 3.6rem; } h2 { font-size: 1.4rem; } }
 .subs { z-index: 3; } .msg { z-index: 2; }
 @media (max-height: 480px), (max-width: 760px) { .toasts { top: 4.4rem; width: min(15rem, 40vw); } .toast { padding: .35rem .7rem; font-size: .9rem; } .toast:nth-last-child(n+3) { display: none; } .msg { left: max(1rem, env(safe-area-inset-left)); transform: none; max-width: 48vw; top: 4.6rem; font-size: .98rem; padding: .5rem .8rem; } .obj { max-width: 40vw; } }
+
+@media (max-height: 480px) { .hud > .msg { top: 6.2rem; } }
+@media (pointer: coarse) { .hud > .wer { bottom: auto; top: 45%; } }
+.wer { left: max(1rem, env(safe-area-inset-left)); bottom: calc(1rem + env(safe-area-inset-bottom)); background: rgba(4, 22, 28, .86); border: 1px solid var(--li); padding: .35rem .8rem; border-radius: 3px; font-size: .95rem; pointer-events: none; }

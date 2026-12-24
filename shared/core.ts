@@ -72,7 +72,7 @@ export function newGame(o: NewOpts = {}): GameState {
   };
   enter(s, s.level); return s;
 }
-function enter(s: GameState, n: number) { for (const p of levelOf(n)?.puzzles ?? []) if (!s.puzzles[p.id]) s.puzzles[p.id] = { solved: false, d: p.init(s.diff, s), diff: s.diff, tries: 0 }; }
+function enter(s: GameState, n: number) { for (const p of levelOf(n)?.puzzles ?? []) if (!s.puzzles[p.id]) s.puzzles[p.id] = { solved: false, d: p.init(s.diff, s), diff: s.diff, tries: 0 }; if (n === 5 && DOCS.zeichenschluessel && !s.docs.includes('zeichenschluessel')) s.docs.push('zeichenschluessel'); } // Finale auch ohne Level 1 lösbar
 /** Fehlende Voraussetzung als Klartext oder null. */
 export function blocked(s: GameState, id: string): string | null {
   const p = P[id]; const m = p.needs.filter(n => !s.puzzles[n]?.solved);

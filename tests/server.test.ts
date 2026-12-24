@@ -22,3 +22,26 @@ test('Entscheidung am Kern: erst wenn beide dieselbe Antwort geben', async () =>
   a.tx({ k: 'act', a: { t: 'ende', v: 'A' } }); await b.on(m => m.k === 'vote' && m.n === 1); b.tx({ k: 'act', a: { t: 'ende', v: 'B' } }); await a.on(m => m.k === 'vote' && m.mine === false && m.n === 1); expect(a.log.some(m => m.k === 'state' && m.s.endings.length)).toBe(false);
   a.tx({ k: 'act', a: { t: 'ende', v: 'B' } }); const s = (await b.on(m => m.k === 'state' && m.s.endings.length > 0)).s; expect(s.endings).toEqual(['B']); expect(s.levelsDone).toContain(5); a.ws.close(); b.ws.close();
 }, 20000);
+for (const n of [2, 4]) test(`${n} Personen spielen alle fünf Level nacheinander und sehen denselben Stand`, async () => {
+  const { LEVELS } = await import('../shared/core'); await import('../shared/levels'); const { l } = await room(n); l[0].tx({ k: 'start' }); let s = (await l[0].on(m => m.k === 'state')).s, k = 0;
+  const z = new Map<C, number[]>(); const sende = async (c: C, m: any) => { const l0 = (z.get(c) ?? []).filter(x => Date.now() - x < 2100); if (l0.length > 80) { await new Promise(ok => setTimeout(ok, 2100)); l0.length = 0; } l0.push(Date.now()); z.set(c, l0); c.tx(m); }; // der Server begrenzt die Nachrichten je Person
+  const alle = async (a: any) => { const rev = s.rev; l.forEach(c => c.tx({ k: 'act', a })); s = (await l[0].on(m => m.k === 'state' && m.s.rev > rev)).s; };
+  const drive = (a: any) => sende(l[k++ % n], { k: 'act', a });
+  for (const lv of LEVELS) {
+    if (s.level !== lv.n) s = (await l[0].on(m => m.k === 'state' && m.s.level === lv.n)).s;
+    for (let r = 0; r < 14 && lv.puzzles.some(q => !s.puzzles[q.id].solved); r++) {
+      for (const id of Object.keys(lv.pickups)) if (!s.taken.includes(id)) await drive({ t: 'take', id });
+      await sende(l[0], { k: 'chat', text: `m${lv.n}.${r}a` }); await l[0].on(m => m.k === 'chat' && m.text === `m${lv.n}.${r}a`, 6000); s = l[0].log.filter(m => m.k === 'state').at(-1)!.s;
+      for (const q of lv.puzzles) if (!s.puzzles[q.id].solved) {
+        const v: any[] = []; if (lv.choice && s.puzzles[lv.choice.after].solved && !s.decisions[lv.choice.id]) v.push({ t: 'choice', id: lv.choice.id, v: lv.choice.opts[0].v });
+        if (q.id === 'p6') v.push({ t: 'combine', x: 'wheel', y: 'nut' }, { t: 'puzzle', id: 'p6', op: 'wheel' }); if (q.id === 'p7') v.push({ t: 'combine', x: 'half_a', y: 'half_b' }, { t: 'puzzle', id: 'p7', op: 'card' });
+        const eine = l[k++ % n]; for (const a of [...v, ...q.solve(s.puzzles[q.id].diff, s)]) await sende(eine, { k: 'act', a });
+        const w = `m${lv.n}.${r}${q.id}`; await sende(eine, { k: 'chat', text: w }); await l[0].on(m => m.k === 'chat' && m.text === w); s = l[0].log.filter(m => m.k === 'state').at(-1)!.s;
+      }
+    }
+    expect(lv.puzzles.filter(q => !s.puzzles[q.id].solved).map(q => q.id), lv.name).toEqual([]);
+    if (lv.n < 5) { await alle({ t: 'leave' }); s = (await l[0].on(m => m.k === 'state' && m.s.levelsDone.includes(lv.n))).s; l.forEach(c => c.tx({ k: 'act', a: { t: 'level', n: lv.n + 1 } })); }
+  }
+  l.forEach(c => c.tx({ k: 'act', a: { t: 'ende', v: 'C' } })); for (const c of l) { const e = (await c.on(m => m.k === 'state' && m.s.endings.length > 0)).s; expect(e.endings).toEqual(['C']); expect(e.levelsDone).toEqual([1, 2, 3, 4, 5]); expect(e.coins).toBe((await l[0].on(m => m.k === 'state' && m.s.endings.length > 0)).s.coins); }
+  l.forEach(c => c.ws.close());
+}, 120000);

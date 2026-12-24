@@ -43,11 +43,21 @@ export function journal(s: GameState, act: (a: Action) => void, tab = 0) {
     ['Aufgaben', () => h('div.col', null, h('div.card', null, h('h3', null, L.name), h('p', null, L.goal), h('p', null, h('b', null, 'Nächster Schritt: '), L.objective(s))), L.puzzles.map(p => { const q = s.puzzles[p.id]; const b = q?.solved ? null : blocked(s, p.id); return h('div.card', null, h('div.row', null, h('h3.grow', null, p.name), h(q?.solved ? 'span.ok' : 'span.mu', null, q?.solved ? '✓ gelöst' : b ? 'noch nicht zugänglich' : 'offen')), h('div.mu', null, p.place), h('div', null, q?.solved ? p.learn : p.goal)); }))],
     ['Briefe', () => dl(d => d.kind === 'brief' || d.kind === 'tagebuch', 'Noch keine Briefe gefunden. Auf Tischen und Sofas liegt oft etwas.')], ['Dokumente', () => dl(d => ['technik', 'zettel', 'plan'].includes(d.kind), 'Noch keine Dokumente gefunden.')], ['Fotos', () => dl(d => d.kind === 'foto', 'Noch keine Fotografien gefunden.')], ['Tonwalzen', () => dl(d => d.kind === 'audio', 'Noch keine Tonaufnahmen gefunden.')],
     ['Geheimnisse', () => h('div.col', null, LEVELS.filter(l => l.n <= s.unlocked).map(l => h('div.card', null, h('h3', null, `${l.name}: ${l.secrets.filter(x => s.secrets.includes(x.id)).length} von ${l.secrets.length}`), l.secrets.map(x => h('p', null, s.secrets.includes(x.id) ? [h('b', null, x.name + ': '), x.text] : h('span.mu', null, 'Noch verborgen'))))))],
+    ['Zeichen', () => h('div.col', null, LEVELS.map(l => { const da = s.fragments.includes(l.fragment), z = ZEICHEN[l.fragment]; return h('div.card', null, h('h3', null, da ? `Zeichen: ${z[0]}` : `Zeichen aus Level ${l.n}`), da ? h('p', null, z[1]) : h('p.mu', null, 'Noch nicht gefunden')); }), s.docs.includes('zeichenschluessel') && h('div.card', null, docEl(DOCS.zeichenschluessel, s.diff)))],
+    ['Gekaufte Tipps', () => { const l = LEVELS.flatMap(x => x.puzzles).filter(p => s.hints[p.id] && s.puzzles[p.id]); return l.length ? h('div.col', null, l.map(p => h('div.card', null, h('h3', null, p.name), p.hints(s.puzzles[p.id].diff).slice(0, s.hints[p.id]).map(t => h('p', null, t))))) : h('p.mu', null, 'Noch keine Tipps gekauft.'); }],
     ['Entscheidungen', () => { const e = Object.entries(s.decisions); return e.length ? h('div.col', null, e.map(([k, v]) => h('div.card', null, CHOICES[k] ? [h('b', null, CHOICES[k].q), h('div', null, CHOICES[k].opts.find((o: any) => o.v === v)?.label)] : `${k}: ${v}`))) : h('p.mu', null, 'Noch keine Entscheidungen getroffen.'); }],
     ['Notizen', () => { const t = h('textarea', { rows: '14', maxlength: '8000', 'aria-label': 'Eigene Notizen', placeholder: 'Platz für eigene Gedanken' }); t.value = s.notes; t.onchange = () => act({ t: 'notes', text: t.value }); return h('div', null, t, h('p.mu.sm', null, s.coop ? 'Diese Notizen sieht das ganze Team.' : 'Wird mit dem Spielstand gespeichert.')); }],
   ], tab);
 }
 export const CHOICES: Record<string, any> = {};
+/** Die Erkenntnis hinter jedem Erinnerungsfragment; das Finale baut darauf auf. */
+const ZEICHEN: Record<string, [string, string]> = {
+  zeit: ['Zeit', 'Jedes Viertel hat seine eigene Uhr. Alle meinen denselben Augenblick, wenn man weiß, wie sie voneinander abweichen.'],
+  licht: ['Licht', 'Licht lässt sich lenken und mischen. Aus wenigen Farben entstehen viele, je nachdem, was sich trifft.'],
+  klang: ['Klang', 'Auf einen Ruf gehört eine Antwort. Jeder Ton lässt sich auch sehen: als Höhe, als Welle, als Zahl.'],
+  raum: ['Raum', 'Was du siehst, hängt davon ab, wo du stehst. Mehrere Ansichten zusammen verraten die wahre Form.'],
+  erkenntnis: ['Erkenntnis', 'Die Stadt hat keine Maschine gesucht und keinen Besitzer, sondern jemanden, der zuhört und dann entscheidet.'],
+};
 // ------------------------------------------------------------------ Inventar
 export function inventory(s: GameState, act: (a: Action) => void, inspect: (id: string, w: Win) => void) {
   const w = win('Inventar'); let first: string | null = null; const draw = (s: GameState) => {
