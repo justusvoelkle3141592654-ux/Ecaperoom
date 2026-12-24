@@ -499,6 +499,7 @@
 - **Nichts bleibt verborgen:** Entdecke alle drei Geheimnisse eines Levels.
 - **Stimme der Gründerin:** Entdecke 15 Geheimnisse.
 - **Aus zwei mach eins:** Kombiniere zwei Gegenstände.
+- **Zwei Hälften:** Löse 5 Aufgaben mit geteilten Blättern.
 - **Nachhilfe bei Herrn Brehm:** Löse 10 Zusatzaufgaben.
 - **Pünktlich wie die Station:** Schließe ein Level im Herausforderungsmodus rechtzeitig ab.
 - **Der Mittagszug:** Schließe ein Level in unter 25 Minuten ab.

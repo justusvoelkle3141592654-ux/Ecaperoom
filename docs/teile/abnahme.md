@@ -4,7 +4,7 @@
 |---|---|---|---|
 | Fünf Hauptlevel mit eigener Architektur, Farbe, Musik | Getestet | src/levels, public/assets/level1 bis level5 | e2e/level1.cjs, e2e/level.cjs, e2e/reise.cjs |
 | 40 Haupträtsel | Getestet | shared/level1.ts bis level5.ts | Tabelle oben |
-| 15 Geheimnisse, drei je Level | Implementiert | shared/contentN.ts, src/levels | tests/levels.test.ts prüft Regeln und Texte, nicht jeden Fundort per Klick |
+| 15 Geheimnisse, drei je Level | Getestet | shared/contentN.ts, src/levels | tests/levels.test.ts, e2e/fund.cjs (sichtbar und erreichbar) |
 | Fünfstufiges Finale | Getestet | shared/level5.ts, src/levels/level5.ts | tests/level5.test.ts, e2e/level.cjs 5 h8 |
 | Meerespanorama mit vier Wetterlagen (Level 4) | Implementiert | src/levels/panorama.ts | in allen Wetterlagen fotografiert und angesehen |
 | Vier Enden mit eigenen Schlussszenen | Getestet | shared/content5.ts, src/levels/level5.ts | e2e/finale.cjs |
@@ -12,7 +12,7 @@
 | 30 bis 45 Minuten je Level | Noch offen | – | Mit Menschen nicht gemessen |
 | Große Raumverwandlung je Level | Getestet | src/levels/levelN.ts (`wandel`) | e2e/flow.cjs ende, e2e/ende.cjs 2 bis 4, e2e/finale.cjs |
 | Levelübergänge, ganze Reise in einem Spielstand | Getestet | src/game.ts, src/main.ts | e2e/reise.cjs, tests/levels.test.ts (15 Durchgänge) |
-| Fünf Schwierigkeitsgrade mit anderem Rätselinhalt | Getestet | shared/levelN.ts | Logik: alle Grade in tests; Klicks: siehe Tabelle oben |
+| Fünf Schwierigkeitsgrade mit anderem Rätselinhalt | Getestet | shared/levelN.ts | Logik: alle Grade in tests; Klicks: alle Grade, siehe Tabelle oben |
 | Drei Spielweisen | Getestet | shared/core.ts, shared/levelN.ts | tests/levels.test.ts, nur Logik |
 | Drei Zeitmodi, Zeitlimit, Neustart, Bestzeiten | Getestet | shared/core.ts, src/saves.ts | tests/level1.test.ts, e2e/flow.cjs extras |
 | Münzen, drei Tippstufen, Zusatzaufgaben | Getestet | shared/core.ts, src/ui/panels.ts | tests/level1.test.ts, e2e/flow.cjs extras |
