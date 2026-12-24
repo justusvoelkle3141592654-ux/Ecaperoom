@@ -1,4 +1,5 @@
 import { Color3, PBRMaterial, Texture, type Scene, type BaseTexture, Constants } from '@babylonjs/core';
+import { bildUrl, vorbereiten } from '../pakete';
 import F from './farben.json';
 import { BakedLight, type BakeKind } from './light';
 interface Def { t?: string; c?: [number, number, number]; m?: number; r?: number; n?: number; s?: number; keepMetal?: boolean; tex?: boolean; sheen?: [number, number, number]; e?: [number, number, number]; a?: number; coat?: number; two?: boolean }
@@ -21,8 +22,9 @@ const D: Record<string, Def> = {
 export class Materials {
   private cache = new Map<string, PBRMaterial>(); private tex = new Map<string, Texture>(); lmA?: Texture; lmB?: Texture; ph: Record<string, any> = {}; lamps: PBRMaterial[] = [];
   constructor(private scene: Scene, public q: { normals: boolean; aniso: number; caustics: boolean; clearcoat: boolean; small: boolean }) {}
-  texture(url: string, srgb = false) { let t = this.tex.get(url); if (!t) { t = new Texture(url, this.scene, { invertY: false, samplingMode: Texture.TRILINEAR_SAMPLINGMODE, noMipmap: false }); t.gammaSpace = srgb; t.anisotropicFilteringLevel = this.q.aniso; this.tex.set(url, t); } return t; }
+  texture(url: string, srgb = false) { let t = this.tex.get(url); if (!t) { t = new Texture(bildUrl(url), this.scene, { invertY: false, samplingMode: Texture.TRILINEAR_SAMPLINGMODE, noMipmap: false }); t.gammaSpace = srgb; t.anisotropicFilteringLevel = this.q.aniso; this.tex.set(url, t); } return t; }
   async load(level: string) {
+    await vorbereiten();
     if (!Object.keys(this.ph).length) this.ph = await (await fetch('assets/props/materials.json')).json();
     this.lmA?.dispose(); this.lmB?.dispose(); const f = (k: string) => { const t = new Texture(`assets/${level}/lm${k}${this.q.small ? '_s' : ''}.webp`, this.scene, { invertY: false, samplingMode: Texture.TRILINEAR_SAMPLINGMODE }); t.gammaSpace = false; t.wrapU = t.wrapV = Constants.TEXTURE_CLAMP_ADDRESSMODE; t.anisotropicFilteringLevel = 4; return t; };
     this.lmA = f('A'); this.lmB = f('B');

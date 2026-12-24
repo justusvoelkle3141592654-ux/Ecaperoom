@@ -1,3 +1,4 @@
+import { merke, sichere } from './umgebung';
 import { newGame, type GameState } from '../shared/core';
 /** Spielstände in IndexedDB: jeder Platz hat eine Sicherung und eine Prüfsumme. */
 export interface Save { id: string; name: string; when: number; kind: 'auto' | 'manuell' | 'entscheidung'; state: GameState; pos: { x: number; z: number; yaw: number }; sum: string }
@@ -15,15 +16,15 @@ export async function readSave(id: string): Promise<{ save: Save; fromBackup: bo
 export async function listSaves(): Promise<Save[]> { try { const d = await db(), t = d.transaction(['saves', 'backup']), a = req(t.objectStore('saves').getAll()) as Promise<Save[]>, b = req(t.objectStore('backup').getAll()) as Promise<Save[]>; const [l, r] = await Promise.all([a, b]); return l.map(x => (valid(x) ? x : r.find(y => y.id === (x as Save).id && valid(y)))).filter((x): x is Save => !!x && !!x.state?.puzzles).sort((x, y) => y.when - x.when); } catch { return []; } }
 export async function deleteSave(id: string) { const d = await db(), t = d.transaction(['saves', 'backup'], 'readwrite'); t.objectStore('saves').delete(id); t.objectStore('backup').delete(id); await new Promise(ok => (t.oncomplete = ok)); }
 export async function restoreBackup(id: string) { const d = await db(); const b = (await req(d.transaction('backup').objectStore('backup').get(id))) as Save | undefined; if (!valid(b)) return false; const t = d.transaction('saves', 'readwrite'); t.objectStore('saves').put(b); await new Promise(ok => (t.oncomplete = ok)); return true; }
-export function exportSave(x: Save) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ spiel: 'abyssia', ...x })], { type: 'application/json' })); a.download = `abyssia-${x.name.replace(/[^\wäöüß-]+/gi, '_')}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+export function exportSave(x: Save) { return sichere(`abyssia-${x.name.replace(/[^\wäöüß-]+/gi, '_')}.json`, JSON.stringify({ spiel: 'abyssia', ...x })); }
 export async function importSave(f: File): Promise<Save> { const j = JSON.parse(await f.text()); if (j.spiel !== 'abyssia') throw new Error('Das ist kein Abyssia-Spielstand.'); if (sum(j.state) !== j.sum) throw new Error('Die Datei ist beschädigt oder wurde verändert.'); const x: Save = { id: 'import-' + Date.now(), name: String(j.name).slice(0, 40), kind: 'manuell', when: Date.now(), state: migrate(j.state), pos: j.pos, sum: '' }; await writeSave(x); return x; }
 /** Profilweite Dinge, die unabhängig vom Spielstand bleiben. */
 /** Bestzeit in Sekunden je „Level-Grad“, nur mit laufender Uhr und ohne überzogenes Zeitlimit. */
 export interface Profile { achievements: string[]; endings: string[]; unlocked: number; best: Record<string, number> }
 export const profile: Profile = (() => { try { return { achievements: [], endings: [], unlocked: 1, best: {}, ...JSON.parse(localStorage.getItem('abyssia.profile') ?? '{}') }; } catch { return { achievements: [], endings: [], unlocked: 1, best: {} }; } })();
-export function syncProfile(s: GameState) { profile.achievements = [...new Set([...profile.achievements, ...s.achievements])]; profile.endings = [...new Set([...profile.endings, ...s.endings])]; profile.unlocked = Math.max(profile.unlocked, s.unlocked); localStorage.setItem('abyssia.profile', JSON.stringify(profile)); }
+export function syncProfile(s: GameState) { profile.achievements = [...new Set([...profile.achievements, ...s.achievements])]; profile.endings = [...new Set([...profile.endings, ...s.endings])]; profile.unlocked = Math.max(profile.unlocked, s.unlocked); merke('abyssia.profile', JSON.stringify(profile)); }
 /** Trägt die Levelzeit ein. Ergebnis: neue Bestzeit, bisherige Bestzeit oder null, wenn nicht gewertet wird. */
 export function bestzeit(s: GameState, n: number): { neu: boolean; alt?: number } | null {
   const t = Math.round(s.levelTime[n] ?? 0), k = `${n}-${s.diff}`; if (s.timeMode === 'relaxed' || s.expired || !t) return null; const alt = profile.best[k];
-  if (alt && alt <= t) return { neu: false, alt }; profile.best[k] = t; localStorage.setItem('abyssia.profile', JSON.stringify(profile)); return { neu: true, alt };
+  if (alt && alt <= t) return { neu: false, alt }; profile.best[k] = t; merke('abyssia.profile', JSON.stringify(profile)); return { neu: true, alt };
 }

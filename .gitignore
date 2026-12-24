@@ -6,3 +6,4 @@ server/data/
 *.blend1
 __pycache__/
 *.zip
+dist-artefakt/

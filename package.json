@@ -11,7 +11,8 @@
     "start": "node dist/server.mjs",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "docs": "tsx tools/gen-docs.ts"
+    "docs": "tsx tools/gen-docs.ts",
+    "artefakt": "tsc --noEmit && vite build --mode artefakt --outDir dist-artefakt && node tools/artefakt.mjs"
   },
   "dependencies": {
     "@babylonjs/core": "^9.40.0",

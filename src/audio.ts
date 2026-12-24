@@ -1,3 +1,4 @@
+import { datei } from './pakete';
 import { settings, onSettings } from './settings';
 /** Web-Audio-Mischpult: Musik (überblendbare Spuren), Umgebung, räumliche Effekte, Stimme. */
 class AudioSys {
@@ -8,7 +9,7 @@ class AudioSys {
     document.addEventListener('visibilitychange', () => (document.hidden ? c.suspend() : c.resume()));
   }
   vol() { for (const [k, v] of Object.entries(settings.vol)) this.bus[k]?.gain.setTargetAtTime(v * v, this.ctx!.currentTime, .05); }
-  load(f: string) { if (f === 'music/menue_b.mp3') return Promise.resolve(null); let p = this.buf.get(f); if (!p) { p = fetch(`assets/audio/${f}`).then(r => (r.ok && !/html/.test(r.headers.get('content-type') ?? '') ? r.arrayBuffer() : Promise.reject())).then(b => this.ctx!.decodeAudioData(b)).catch(() => null); this.buf.set(f, p); } return p; }
+  load(f: string) { if (f === 'music/menue_b.mp3') return Promise.resolve(null); let p = this.buf.get(f); if (!p) { p = datei(`assets/audio/${f}`).then(b => this.ctx!.decodeAudioData(b)).catch(() => null); this.buf.set(f, p); } return p; }
   async sfx(name: string, pos?: { x: number; y: number; z: number }, vol = 1, rate = 1) { if (!this.ctx) return; const b = await this.load(`sfx/${name}.mp3`); if (!b) return; const s = this.ctx.createBufferSource(); s.buffer = b; s.playbackRate.value = rate; const g = this.ctx.createGain(); g.gain.value = vol; s.connect(g); if (pos) { const p = this.panner(pos); g.connect(p); p.connect(this.bus.effekte); } else g.connect(this.bus.effekte); s.start(); }
   panner(pos: { x: number; y: number; z: number }) { const p = this.ctx!.createPanner(); p.panningModel = 'HRTF'; p.distanceModel = 'inverse'; p.refDistance = 1.6; p.rolloffFactor = 1.1; p.positionX.value = pos.x; p.positionY.value = pos.y; p.positionZ.value = pos.z; return p; }
   listener(p: { x: number; y: number; z: number }, f: { x: number; y: number; z: number }) { const l = this.ctx?.listener; if (!l) return; if (l.positionX) { l.positionX.value = p.x; l.positionY.value = p.y; l.positionZ.value = p.z; l.forwardX.value = f.x; l.forwardY.value = f.y; l.forwardZ.value = f.z; } else { (l as any).setPosition(p.x, p.y, p.z); (l as any).setOrientation(f.x, f.y, f.z, 0, 1, 0); } }

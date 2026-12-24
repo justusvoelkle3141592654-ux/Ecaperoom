@@ -22,7 +22,7 @@ export class World {
   applyLook() { this.scene.imageProcessingConfiguration.exposure = 1.15 * settings.bright; this.player.cam.fov = settings.fov * Math.PI / 180; if (this.pipe) this.pipe.depthOfFieldEnabled = settings.dof && this.tier >= 3 && !!this.player.closeup; }
   async physics() { hk ??= await HavokPhysics({ locateFile: () => havokWasm }); this.scene.enablePhysics(new Vector3(0, -9.81, 0), new HavokPlugin(true, hk)); }
   async load(level: string, prog: (f: number, t: string) => void) {
-    MeshoptCompression.Configuration = { decoder: { url: new URL('assets/meshopt_decoder.js', location.href).href } } as any;
+    MeshoptCompression.Configuration = { decoder: { url: new URL('assets/meshopt_decoder.js', document.baseURI).href } } as any;
     this.mats = new Materials(this.scene, this.q); prog(.05, 'Physik wird vorbereitet'); await this.physics(); await this.mats.load(level); this.info = await (await fetch(`assets/${level}/info.json`)).json(); prog(.12, 'Räume werden geladen');
     const mk = (k: string) => { const t = new HDRCubeTexture(`assets/${level}/env${k}.hdr`, this.scene, this.q.env, false, true, false, true, undefined, undefined, false, true); return t; }; this.envA = mk('A'); this.envB = mk('B'); this.scene.environmentTexture = this.envA;
     const fill = new HemisphericLight('fill', new Vector3(0, 1, 0), this.scene); fill.intensity = 0; // hält Glanz-Defines stabil
