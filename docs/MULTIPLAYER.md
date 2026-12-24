@@ -6,6 +6,10 @@ Zwei bis vier Personen im selben Raum, mit gemeinsamem Inventar, Münzen und For
 
 Lobby erstellen → vierstelliger Buchstabencode → beitreten → alle bereit → Start. Eigene Einzelspielstände lassen sich gemeinsam fortsetzen. Chat, Hinweispunkte (Ping), Namen und Figuren der anderen sind sichtbar.
 
+## Geteilte Blätter
+
+Unter „Tipps → Geteilte Blätter“ sieht jede Person nur eine Hälfte der Angaben: Zeichentafel oder Zeichen, Felsen oder Start und Ziel, Werte oder Reihenfolge. Gelöst wird durch Beschreiben, Lohn sind 10 Münzen. Allein liegt immer nur ein Blatt offen und man wendet es. Bei drei und vier Personen wechseln sich die Hälften ab.
+
 ## Der Server entscheidet
 
 Der Browser schickt nur Absichten. Der Server führt `reduce` aus und verteilt den neuen Zustand. Levelwechsel, Neustart, Änderung der Schwierigkeit und die letzte Entscheidung am Kern verlangen die Zustimmung aller Verbundenen; bei der Entscheidung müssen alle dieselbe Antwort geben.

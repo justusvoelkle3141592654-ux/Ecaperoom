@@ -6,12 +6,15 @@ const V = (x: number, y: number, z: number) => new Vector3(x, y, z); const PI = 
 const AUGE = V(1.2, 1.62, 4.1), TC = V(3.4, 0, -2.6), WEIT = [1.42, .78, 1.3, 1.14, .6, .8];
 /** Knopf auf einer Tafel. */
 const knopf = (g: any, x: number, y: number, w: number, h: number, t: string, s = 54, an = false) => { g.fillStyle = an ? '#ffe2a0' : '#d9bd7c'; g.strokeStyle = '#5a3a12'; g.lineWidth = 4; g.beginPath(); g.roundRect(x + 5, y + 5, w - 10, h - 10, 14); g.fill(); g.stroke(); T(g, t, x + w / 2, y + h / 2 + 2, s, '#2a1806', 'center', TXT, w - 24); };
+import { Panorama, WETTER } from './panorama';
 export class Level4 extends Basis {
   private lage = { a: 0, b: 0, h: 0, s: 1 }; private ziel = { a: 0, b: 0, h: 0, s: 1 }; private stufen: { n: any; p: Vector3; q: Quaternion }[] = []; private zeiger: Mesh[] = []; private lugt = -1; private lugT = 0; private marken: Mesh[] = []; private plan = [0, 0, 0, 0]; private planZ = [0, 0, 0, 0]; private mondm!: StandardMaterial; private walbild!: TransformNode; private walm!: StandardMaterial; private ringA = [0, 0, 0]; private ringZ = [0, 0, 0]; private rampeDa = false; private riegel: any; private sterneP: ParticleSystem | null = null; private staub: ParticleSystem | null = null; private letzt!: GameState;
   constructor(w: any, h: any) { super(w, h, 4, 'o8'); this.ende = 20; this.fertigText = 'Wo eben Treppenstufen hingen, liegt eine Brücke. Dahinter steht das verborgene Tor offen.'; this.zu = 'Dieser Weg entsteht erst, wenn das Haus sich gedreht hat.'; this.hinweis = { s4_kiste: 'Kiste mit Fußabdrücken', s4_blind: 'Schmaler Spiegel, der nichts zeigt', s4_schublade: 'Mittlere Schublade' }; }
   start() { return { x: 0, z: 11.6, yaw: 0 }; }
   schritt(p: Vector3) { return p.y > 1 ? 'step_wood' : p.z < -5.5 && p.x < -9 ? 'step_wood' : p.z > 8 && Math.abs(p.x) < .7 ? 'step_carpet' : 'step_marble'; }
+  private pano!: Panorama;
   aufbau() {
+    this.pano = new Panorama(this.w); if (!this.w.info.views.some((v: any) => v.id === 'panorama')) this.w.info.views.push({ id: 'panorama', title: 'Meerespanorama', eye: [0, 1.66, 3.2], look: [0, 3.7, 8.7] } as any);
     const w = this.w, o = w.ocean, sc = w.scene; w.daempfe(/^(marble|porcelain|ivory|marmorfliesen)\|/, .62); o.motes(Math.round(w.q.dust * .5), [16, 9, 16], [.8, .9, 1], .1, 4); o.fish([[0, 20, 0, 9], [-9, 17, 6, 11], [10, 24, -5, 10]], [.4, .9]);
     for (let i = 0; i < 5; i++) { const a = i * 1.257 + .3; o.ray(V(Math.sin(a) * 4, 13.6, Math.cos(a) * 4), V(Math.sin(a + .4) * 5, .1, Math.cos(a + .4) * 5), .5, 1.7, 0); }
     void audio.ambience([{ f: 'kuppel', v: .8 }, { f: 'sea', v: .12 }]);
@@ -63,6 +66,7 @@ export class Level4 extends Basis {
   treffer(n: string, s: GameState, close: string | null): Hit | null | undefined {
     const m = /^o5_[rf](\d)$/.exec(n) ?? (n === 'cv_o5_t' ? ['', '5'] : null); if (m) { const i = Number(m[1]), L = ['Wanduhr', 'Globus', 'Bücher', 'Sessel', 'Tischlampe', 'Schild', 'Vase', 'Fernrohr']; return close === 'o5' ? { label: `${L[i]} im Spiegelzimmer: Stimmt nicht`, view: 'o5', off: s.puzzles.o5.solved, act: () => this.h.do(act('o5', 'mark', i)) } : { label: 'Das umgekehrte Zimmer', view: 'o5', act: () => 0 }; }
     if (/^treppe_|^o3_linse/.test(n)) return s.puzzles.o3.solved ? null : { label: 'Schwebende Stufen', view: 'o3', act: () => 0 }; if (n === 'mond') return { label: 'Der Mond aus Milchglas', view: 'o4', act: () => 0 }; if (/^o6_p/.test(n)) return { label: 'Die Planetenmaschine', view: 'o6', act: () => 0 };
+    if (n === 'panorama') return { label: `Meerespanorama: ${WETTER[this.pano.lage]}`, far: true, act: () => { const x = this.pano.weiter(); void audio.sfx('dial'); this.h.say(['Mittag über dem Atlantik. So hat die Stadt ihn nie gesehen.', 'Wolken ziehen auf. Jemand hat jede einzeln in Glas geschliffen.', 'Regen auf dem Meer. Von unten hört man ihn nicht.', 'Die Sonne geht unter. Hier unten geschah das jeden Tag um acht, damit niemand es vergisst.'][WETTER.indexOf(x)]); } };
     if (n === 'teleskop') return { label: 'Durch das große Teleskop sehen', near: 5, act: () => { void audio.sfx('dial'); this.h.say(s.puzzles.o8.solved ? 'Weit oben, wo das Meer dünner wird, glimmt ein Punkt. Vielleicht ein Stern. Vielleicht ein Boot.' : 'Schwarzes Wasser und kleine Lichter, die sich bewegen. Keiner dieser Sterne bleibt an seinem Platz.'); } };
     if (n === 'spiegelwand') return { label: 'Spiegelwand', near: 5, act: () => this.h.say('Hinter dem Lichtschacht siehst du dich selbst, sehr klein. Am Rahmen zieht es kühl.') }; if (/^bruecke_|^gelaender|^tor_|^ring_/.test(n)) return null; return undefined;
   }
@@ -80,6 +84,7 @@ export class Level4 extends Basis {
     if (t > this.ende && this.sperren.length) { this.sperren.forEach(b => b.dispose()); this.sperren = []; }
   }
   takt(dt: number, s: GameState) {
+    this.pano.takt(dt);
     const w = this.w, m = (v: number, z: number, k: number) => v + (z - v) * Math.min(1, dt * k), kurz = (v: number, z: number) => { let d = (z - v) % 12; if (d > 6) d -= 12; if (d < -6) d += 12; return v + d; }; const L = this.lage, G = this.ziel; const k = G.s ? 5 : 1.3;
     L.a = m(L.a, kurz(L.a, G.a), k); L.b = m(L.b, kurz(L.b, G.b), k); L.h = m(L.h, G.h, k); L.s = m(L.s, G.s, G.s ? 5 : .8);
     this.stufen.forEach((q, i) => { const innen = i % 2 === 1, th = -((innen ? L.b - O3Z.b : L.a - O3Z.a) * PI / 6), f = 1 + (WEIT[i] - 1) * L.s; const p = AUGE.add(q.p.subtract(AUGE).scale(f)).subtract(TC), c = Math.cos(th), si = Math.sin(th); q.n.position.set(TC.x + p.x * c + p.z * si, p.y + (L.h - O3Z.h) * .24 + TC.y, TC.z - p.x * si + p.z * c); q.n.rotationQuaternion = Quaternion.RotationAxis(Y, th).multiply(q.q); q.n.scaling.setAll(f); });

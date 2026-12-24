@@ -18,11 +18,11 @@ Fünf Level mit je acht Haupträtseln und drei Geheimnissen. Level 1 bis 4 geben
 
 Fünf Grade: Entdecker, Anfänger, Normal, Experte, Meister. Sie ändern den Inhalt der Rätsel (Anzahl, Rasterweite, Deutlichkeit der Hinweise), nicht nur Zeiten. Je Rätsel beschrieben in [PUZZLE_DESIGN](PUZZLE_DESIGN.md).
 
-Zusätzlich wählbar: Aufbau (geführt, offen, alternativ) und Zeit (entspannt ohne Uhr, mit Uhr, Herausforderung mit Zeitgrenze).
+Zusätzlich wählbar: Aufbau (geführt, offen, alternativ) und Zeit (entspannt ohne Uhr, mit Uhr, Herausforderung mit Zeitgrenze). Mit Uhr werden Bestzeiten je Level und Grad gespeichert.
 
 ## Tipps und Münzen
 
-Jedes Rätsel hat drei Tippstufen. Münzen kommen aus Rätseln, Geheimnissen und Zusatzaufgaben; Zusatzaufgaben sind immer verfügbar, sodass niemand feststeckt. Preise steigen mit dem Grad.
+Jedes Rätsel hat drei Tippstufen. Münzen kommen aus Rätseln, Geheimnissen und Zusatzaufgaben; Zusatzaufgaben sind immer verfügbar, sodass niemand feststeckt. „Geteilte Blätter“ bringen 10 Münzen und sind für zwei Personen gedacht, gehen aber auch allein. Preise steigen mit dem Grad.
 
 ## Werkzeuge
 

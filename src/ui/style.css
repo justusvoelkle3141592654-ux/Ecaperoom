@@ -41,3 +41,7 @@ input[type=text], input[type=number], select, textarea { background: #061a21; bo
 @media (max-height: 480px) { .hud > .msg { top: 6.2rem; } }
 @media (pointer: coarse) { .hud > .wer { bottom: auto; top: 45%; } }
 .wer { left: max(1rem, env(safe-area-inset-left)); bottom: calc(1rem + env(safe-area-inset-bottom)); background: rgba(4, 22, 28, .86); border: 1px solid var(--li); padding: .35rem .8rem; border-radius: 3px; font-size: .95rem; pointer-events: none; }
+table.feld { border-collapse: collapse; margin: .4rem 0; } .feld td { width: 2.1rem; height: 2.1rem; text-align: center; border: 1px solid var(--li); } .feld .zu { background: rgba(200, 170, 110, .28); } .feld .an { background: #c9a45c; color: #0b1c1e; font-weight: 700; }
+.paar.set { display: grid; grid-template-columns: max-content 1fr; gap: .15rem 1.4rem; }
+#ui:has(.veil) .msg { top: auto; bottom: .6rem; left: 1rem; transform: none; font-size: .95rem; padding: .35rem .9rem; max-width: 50vw; }
+#ui:has(.veil) .subs { bottom: 3.6rem; }

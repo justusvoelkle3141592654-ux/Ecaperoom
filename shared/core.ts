@@ -1,4 +1,5 @@
 /** ABYSSIA – Spielkern: reine, deterministische Zustandslogik. Läuft unverändert im Browser und auf dem Server. */
+import { teamaufgabe } from './team';
 export type Diff = 0 | 1 | 2 | 3 | 4;
 export type Structure = 'guided' | 'free' | 'alt';
 export type TimeMode = 'relaxed' | 'stopwatch' | 'challenge';
@@ -13,13 +14,13 @@ export interface GameState {
   coins: number; coinsEarned: number; coinsSpent: number; puzzles: Record<string, PuzzleState>;
   inv: string[]; archive: string[]; taken: string[]; docs: string[]; hints: Record<string, number>; secrets: string[];
   flags: Record<string, any>; decisions: Record<string, string>; fragments: string[]; notes: string; achievements: string[];
-  mini: number; miniOk: number; levelsDone: number[]; coop: boolean; endings: string[]; rev: number;
+  mini: number; miniOk: number; team: number; teamOk: number; levelsDone: number[]; coop: boolean; endings: string[]; rev: number;
 }
 export type Action =
   | { t: 'puzzle'; id: string; op: string; a?: any }
   | { t: 'take'; id: string } | { t: 'read'; id: string } | { t: 'secret'; id: string }
   | { t: 'combine'; x: string; y: string } | { t: 'hint'; id: string }
-  | { t: 'mini'; n: number; a: number } | { t: 'choice'; id: string; v: string }
+  | { t: 'mini'; n: number; a: number } | { t: 'team'; n: number; a: number[] } | { t: 'choice'; id: string; v: string }
   | { t: 'opt'; diff?: Diff; structure?: Structure; relax?: boolean }
   | { t: 'notes'; text: string } | { t: 'tick'; s: number } | { t: 'flag'; k: string }
   | { t: 'leave' } | { t: 'ende'; v: string } | { t: 'level'; n: number } | { t: 'restart' };
@@ -68,7 +69,7 @@ export function newGame(o: NewOpts = {}): GameState {
   const s: GameState = {
     v: 1, seed: o.seed ?? 1927, level: o.level ?? 1, unlocked: o.level ?? 1, diff: o.diff ?? 2, structure: o.structure ?? 'guided', timeMode: o.timeMode ?? 'relaxed', limit: (o.limit ?? 60) * 60,
     elapsed: 0, levelTime: {}, expired: false, challengeWon: [], coins: 50, coinsEarned: 0, coinsSpent: 0, puzzles: {}, inv: [], archive: [], taken: [], docs: [], hints: {}, secrets: [],
-    flags: {}, decisions: {}, fragments: [], notes: '', achievements: [], mini: 0, miniOk: 0, levelsDone: [], coop: !!o.coop, endings: [], rev: 0,
+    flags: {}, decisions: {}, fragments: [], notes: '', achievements: [], mini: 0, miniOk: 0, team: 0, teamOk: 0, levelsDone: [], coop: !!o.coop, endings: [], rev: 0,
   };
   enter(s, s.level); return s;
 }
@@ -132,6 +133,10 @@ export function reduce(old: GameState, a: Action): { s: GameState; ev: Ev[] } {
       const h = s.hints[a.id] ?? 0; if (!P[a.id] || h >= 3 || !s.puzzles[a.id]) break;
       const cost = HINT_COST[s.diff][h]; if (s.coins < cost) { ev.push({ e: 'poor', n: cost }); break; }
       s.coins -= cost; s.coinsSpent += cost; s.hints[a.id] = h + 1; ev.push({ e: 'hint', id: a.id, n: h + 1 }); break;
+    }
+    case 'team': {
+      if (a.n !== s.team || !Array.isArray(a.a) || a.a.length > 40) break; const m = teamaufgabe(s.seed, s.team, s.diff);
+      if (m.pruef(a.a)) { s.team++; s.teamOk++; coins(10); ev.push({ e: 'team', n: 1 }); } else ev.push({ e: 'team', n: 0 }); break;
     }
     case 'mini': {
       if (a.n !== s.mini) break; const m = miniTask(s.seed, s.mini); s.mini++;
@@ -210,6 +215,7 @@ export const ACHIEVEMENTS: Ach[] = [
   { id: 'geheimnis3', name: 'Nichts bleibt verborgen', text: 'Entdecke alle drei Geheimnisse eines Levels.', ok: s => LEVELS.some(l => l.secrets.length >= 3 && l.secrets.every(x => s.secrets.includes(x.id))) },
   { id: 'geheimnis15', name: 'Stimme der Gründerin', text: 'Entdecke 15 Geheimnisse.', ok: s => s.secrets.length >= 15 },
   { id: 'bastler', name: 'Aus zwei mach eins', text: 'Kombiniere zwei Gegenstände.', ok: s => (s.flags.combined ?? 0) >= 1 },
+  { id: 'haelften', name: 'Zwei Hälften', text: 'Löse 5 Aufgaben mit geteilten Blättern.', ok: s => s.teamOk >= 5 },
   { id: 'rechner', name: 'Nachhilfe bei Herrn Brehm', text: 'Löse 10 Zusatzaufgaben.', ok: s => s.miniOk >= 10 },
   { id: 'uhr', name: 'Pünktlich wie die Station', text: 'Schließe ein Level im Herausforderungsmodus rechtzeitig ab.', ok: s => s.challengeWon.length >= 1 },
   { id: 'schnell', name: 'Der Mittagszug', text: 'Schließe ein Level in unter 25 Minuten ab.', ok: s => s.levelsDone.some(n => (s.levelTime[n] ?? 1e9) < 1500) },

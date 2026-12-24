@@ -21,3 +21,8 @@ for (const diff of [0, 1, 2, 3, 4]) for (const structure of ['guided', 'free', '
     erwarte(l.puzzles.filter(q => !s.puzzles[q.id].solved).map(q => q.id), l.name).toEqual([]); if (l.n < 5) { go({ t: 'leave' }); go({ t: 'level', n: l.n + 1 }); } }
   go({ t: 'ende', v: 'B' }); erwarte(s.levelsDone).toEqual([1, 2, 3, 4, 5]); erwarte(s.endings).toEqual(['B']); });
 pruefe('Direkter Einstieg in Level 5 enthält den Zeichenschlüssel für die letzte Frage', () => { erwarte(neu({ level: 5 }).docs).toContain('zeichenschluessel'); });
+import { teamaufgabe } from '../shared/team';
+pruefe('Geteilte Blätter: immer lösbar, keine Hälfte verrät allein die Lösung, Münzen nur einmal', () => {
+  for (const diff of [0, 1, 2, 3, 4] as const) for (let nr = 0; nr < 90; nr++) { const m = teamaufgabe(77, nr, diff); erwarte(m.beispiel.length, `${diff}/${nr}`).toBeGreaterThan(1); erwarte(m.pruef(m.beispiel)).toBe(true); erwarte(m.pruef([])).toBe(false); if (m.A.feld) { erwarte(m.A.feld.ziel).toBeUndefined(); erwarte(m.B.feld!.zu).toBeUndefined(); } }
+  let s = neu({ coop: true }); const c = s.coins, a = { t: 'team', n: 0, a: teamaufgabe(s.seed, 0, s.diff).beispiel } as any; s = schritt(s, { t: 'team', n: 0, a: [9] } as any).s; erwarte(s.coins).toBe(c); s = schritt(s, a).s; erwarte(s.coins).toBe(c + 10); s = schritt(s, a).s; erwarte(s.coins).toBe(c + 10); erwarte(s.team).toBe(1); s = schritt(s, { t: 'team', n: 1, a: 'x' } as any).s; erwarte(s.team).toBe(1);
+});
