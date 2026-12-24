@@ -2,37 +2,45 @@ import { Mesh, ShaderMaterial, Effect, type Scene, Vector4, VertexData, Vector3,
 import { Light } from './light';
 import type { Q } from './quality';
 const FOG = `uniform vec3 eye; uniform float time; uniform vec4 wave; uniform float glow;
-vec3 sea(vec3 d){float u=clamp(d.y*.5+.5,0.,1.);vec3 lo=vec3(.004,.022,.036),mi=vec3(.010,.075,.105),hi=vec3(.05,.27,.34);vec3 c=mix(lo,mi,smoothstep(.1,.55,u));c=mix(c,hi,pow(smoothstep(.5,1.,u),2.2));return c;}
-vec3 fogit(vec3 c,vec3 p){vec3 v=p-eye;float d=length(v);vec3 ab=exp(-d*vec3(.034,.0145,.0125));return mix(sea(v/d),c*ab,exp(-d*.0095));}
+const vec3 SONNE=vec3(.27,.93,-.25);
+vec3 sea(vec3 d){float u=clamp(d.y*.5+.5,0.,1.);vec3 c=mix(vec3(.0015,.008,.018),vec3(.006,.050,.085),smoothstep(.12,.52,u));c=mix(c,vec3(.018,.150,.205),smoothstep(.46,.80,u));float s=max(dot(d,SONNE),0.);c+=vec3(.05,.30,.34)*pow(s,5.)+vec3(.35,.75,.70)*pow(s,40.)*.7;return c;}
+vec3 aus(vec3 c){
+#ifdef LINEAR
+return c;
+#else
+return pow(c,vec3(1./2.2));
+#endif
+}
+vec3 fogit(vec3 c,vec3 p){vec3 v=p-eye;float d=length(v);vec3 ab=exp(-d*vec3(.034,.0145,.0125));return mix(sea(v/d),c*ab,exp(-d*.0088));}
 float hash(float n){return fract(sin(n)*43758.5453);}`;
 Object.assign(Effect.ShadersStore, {
   seaDomeVertexShader: `precision highp float;attribute vec3 position;uniform mat4 worldViewProjection;varying vec3 vP;void main(){vP=position;gl_Position=worldViewProjection*vec4(position,1.);}`,
   seaDomeFragmentShader: `precision highp float;varying vec3 vP;${FOG}
-void main(){vec3 d=normalize(vP);vec3 c=sea(d);if(d.y>0.){vec2 q=d.xz/(d.y+.25);float a=atan(q.x+.3,q.y-.2);float r=.5+.5*sin(a*9.+time*.11)*sin(a*17.-time*.07);c+=vec3(.05,.16,.18)*r*pow(d.y,1.6)*.55;}gl_FragColor=vec4(pow(c,vec3(1./2.2)),1.);}`,
+void main(){vec3 d=normalize(vP);vec3 c=sea(d);float h=max(d.y,0.);if(h>.02){vec2 q=d.xz/(h+.12)-SONNE.xz/(SONNE.y+.12);float a=atan(q.y,q.x);float r=(.5+.5*sin(a*13.+time*.10))*(.5+.5*sin(a*29.-time*.07+1.3))*(.6+.4*sin(a*61.+time*.05));c+=vec3(.05,.22,.25)*r*smoothstep(.02,.55,h)*exp(-length(q)*.42)*1.5;vec2 w=d.xz/(h+.05)*5.;float k=sin(w.x+sin(w.y*1.3+time*.5)*1.2)*sin(w.y*1.1+cos(w.x*.9-time*.4)*1.4);c+=vec3(.10,.30,.30)*pow(.5+.5*k,5.)*smoothstep(.55,.95,h);}gl_FragColor=vec4(aus(c),1.);}`,
   cityVertexShader: `precision highp float;attribute vec3 position;attribute vec3 normal;attribute vec2 uv;attribute vec4 color;uniform mat4 world;uniform mat4 viewProjection;uniform float time;varying vec3 vW;varying vec3 vN;varying vec2 vU;varying vec4 vC;
 void main(){vec4 p=world*vec4(position,1.);if(color.a<.3){p.x+=sin(time*.7+p.y*.35+p.z*.3)*.12*max(0.,uv.y);p.z+=cos(time*.6+p.y*.3+p.x*.2)*.1*max(0.,uv.y);}vW=p.xyz;vN=normalize(mat3(world)*normal);vU=uv;vC=color;gl_Position=viewProjection*p;}`,
-  cityFragmentShader: `precision highp float;uniform vec4 frei;varying vec3 vW;varying vec3 vN;varying vec2 vU;varying vec4 vC;${FOG}
-void main(){if(vW.x>frei.x&&vW.x<frei.y&&vW.z>frei.z&&vW.z<frei.w)discard;vec3 n=normalize(vN);float up=n.y*.5+.5;vec3 amb=mix(vec3(.05,.10,.12),vec3(.55,1.05,1.15),up*up);float ca=pow(.5+.5*sin(vW.x*.9+sin(vW.z*.7+time*.6)*1.4+time*.4)*sin(vW.z*.8+cos(vW.x*.6-time*.5)*1.3),4.)*max(n.y,0.);
+  cityFragmentShader: `precision highp float;uniform vec4 frei;uniform float unten;varying vec3 vW;varying vec3 vN;varying vec2 vU;varying vec4 vC;${FOG}
+void main(){if(vW.y<unten)discard;if(vW.x>frei.x&&vW.x<frei.y&&vW.z>frei.z&&vW.z<frei.w)discard;vec3 n=normalize(vN);float up=n.y*.5+.5;vec3 amb=mix(vec3(.05,.10,.12),vec3(.55,1.05,1.15),up*up);float ca=pow(.5+.5*sin(vW.x*.9+sin(vW.z*.7+time*.6)*1.4+time*.4)*sin(vW.z*.8+cos(vW.x*.6-time*.5)*1.3),4.)*max(n.y,0.);
 vec3 e=vec3(0.);vec3 c=vC.rgb*(amb*.55+vec3(.3,.6,.65)*ca*.7);
 if(vC.a>.6&&vC.a<.95){float w=smoothstep(0.,14.,wave.w-distance(vW.xz,wave.xz)-hash(floor(vU.x))*16.);float on=step(hash(floor(vU.x)*1.7+3.),.12+.75*w);float tw=.85+.15*sin(time*(.4+hash(vU.x)*.7)+vU.x);e=mix(vec3(1.,.62,.26),vec3(.35,.9,1.),step(.9,hash(vU.x*2.3)));e*=on*tw*2.2;}
 if(vC.a>.95)e=vec3(1.,.66,.28)*(.12+glow*2.4);
-gl_FragColor=vec4(pow(fogit(c,vW)+e*exp(-distance(vW,eye)*vec3(.0085,.0095,.012)),vec3(1./2.2)),1.);}`,
+gl_FragColor=vec4(aus(fogit(c,vW)+e*exp(-distance(vW,eye)*vec3(.0085,.0095,.012))),1.);}`,
   fishVertexShader: `precision highp float;attribute vec3 position;attribute vec3 normal;attribute vec4 fa;attribute vec4 fb;uniform mat4 viewProjection;uniform float time;varying vec3 vW;varying vec3 vN;varying float vS;
 vec3 path(float t,vec4 a,vec4 b){float w=b.y;return vec3(a.x+cos(t*w+b.x)*a.w,a.y+sin(t*w*1.7+b.x*3.)*2.2,a.z+sin(t*w+b.x)*a.w*.8);}
 void main(){float t=time+fb.w;vec3 c=path(t,fa,fb);vec3 f=normalize(path(t+.4,fa,fb)-c);vec3 r=normalize(cross(vec3(0.,1.,0.),f));vec3 u=cross(f,r);vec3 off=vec3(sin(fb.w*17.),sin(fb.w*31.)*.6,cos(fb.w*23.))*(1.6+1.2*sin(fb.w*7.+time*.3));float s=fb.z;vec3 p=position;p.x+=sin(p.z*4.+time*9.+fb.w*40.)*.09*(.6-p.z);
 vec3 w=c+off+(r*p.x+u*p.y+f*p.z)*s;vW=w;vN=r*normal.x+u*normal.y+f*normal.z;vS=fb.w;gl_Position=viewProjection*vec4(w,1.);}`,
   fishFragmentShader: `precision highp float;varying vec3 vW;varying vec3 vN;varying float vS;${FOG}
-void main(){vec3 n=normalize(vN);float l=.35+.65*max(0.,n.y);vec3 v=normalize(eye-vW);float s=pow(max(0.,dot(reflect(-v,n),normalize(vec3(.2,1.,.1)))),12.);vec3 c=mix(vec3(.16,.32,.38),vec3(.55,.4,.2),step(.8,fract(vS*3.7)))*l*1.3+vec3(.5,.8,.8)*s;gl_FragColor=vec4(pow(fogit(c,vW),vec3(1./2.2)),1.);}`,
+void main(){vec3 n=normalize(vN);float l=.35+.65*max(0.,n.y);vec3 v=normalize(eye-vW);float s=pow(max(0.,dot(reflect(-v,n),normalize(vec3(.2,1.,.1)))),12.);vec3 c=mix(vec3(.16,.32,.38),vec3(.55,.4,.2),step(.8,fract(vS*3.7)))*l*1.3+vec3(.5,.8,.8)*s;gl_FragColor=vec4(aus(fogit(c,vW)),1.);}`,
   walVertexShader: `precision highp float;attribute vec3 position;attribute vec3 normal;uniform mat4 world;uniform mat4 viewProjection;uniform float time;varying vec3 vW;varying vec3 vN;varying vec3 vP;
 void main(){vec3 p=position;float t=clamp((p.z+7.)/14.,0.,1.);float am=.12+1.15*pow(1.-t,2.);p.y+=sin(time*.75+t*4.2)*am;if(abs(p.x)>1.4&&t>.45)p.y+=sin(time*.5)*.22*(abs(p.x)-1.4);vP=position;vec4 w=world*vec4(p,1.);vW=w.xyz;vN=mat3(world)*normal;gl_Position=viewProjection*w;}`,
   walFragmentShader: `precision highp float;varying vec3 vW;varying vec3 vN;varying vec3 vP;${FOG}
-void main(){vec3 n=normalize(vN);float bauch=smoothstep(.25,-.45,vP.y+.12*sin(vP.z*1.7))*smoothstep(-3.5,1.,vP.z);float rille=bauch*smoothstep(.55,.95,abs(sin(vP.x*13.)))*.4;float fl=.85+.15*sin(vP.x*9.+sin(vP.z*5.)*2.)*sin(vP.z*7.3+vP.y*6.);vec3 a=mix(vec3(.07,.13,.17)*fl,vec3(.42,.52,.54),bauch)*(1.-rille);float ca=pow(.5+.5*sin(vW.x*1.7+sin(vW.z*1.3+time*.7)*1.3)*sin(vW.z*1.9+cos(vW.x*1.2-time*.5)),4.)*max(n.y,0.);vec3 l=mix(vec3(.10,.24,.30),vec3(.7,1.35,1.5),pow(n.y*.5+.5,1.6))+vec3(.5,.9,.9)*ca+vec3(.9,.62,.3)*max(0.,-n.y)*glow*.35;vec3 v=normalize(eye-vW);vec3 c=a*l+vec3(.12,.3,.36)*pow(1.-abs(dot(n,v)),3.)*.7;gl_FragColor=vec4(pow(fogit(c,vW),vec3(1./2.2)),1.);}`,
+void main(){vec3 n=normalize(vN);float bauch=smoothstep(.25,-.45,vP.y+.12*sin(vP.z*1.7))*smoothstep(-3.5,1.,vP.z);float rille=bauch*smoothstep(.55,.95,abs(sin(vP.x*13.)))*.4;float fl=.85+.15*sin(vP.x*9.+sin(vP.z*5.)*2.)*sin(vP.z*7.3+vP.y*6.);vec3 a=mix(vec3(.07,.13,.17)*fl,vec3(.42,.52,.54),bauch)*(1.-rille);float ca=pow(.5+.5*sin(vW.x*1.7+sin(vW.z*1.3+time*.7)*1.3)*sin(vW.z*1.9+cos(vW.x*1.2-time*.5)),4.)*max(n.y,0.);vec3 l=mix(vec3(.10,.24,.30),vec3(.7,1.35,1.5),pow(n.y*.5+.5,1.6))+vec3(.5,.9,.9)*ca+vec3(.9,.62,.3)*max(0.,-n.y)*glow*.35;vec3 v=normalize(eye-vW);vec3 c=a*l+vec3(.12,.3,.36)*pow(1.-abs(dot(n,v)),3.)*.7;gl_FragColor=vec4(aus(fogit(c,vW)),1.);}`,
   moteVertexShader: `precision highp float;attribute vec3 position;uniform mat4 viewProjection;uniform mat4 view;uniform float time;uniform float size;uniform vec3 eye;uniform vec3 box;varying float vA;
 void main(){vec3 p=position;float k=fract(sin(dot(p.xy,vec2(12.9,78.2)))*43758.5);p+=vec3(sin(time*.13+k*40.),time*.02*(k-.3)+sin(time*.1+k*20.)*.3,cos(time*.11+k*30.))*.6;p=mod(p-eye+box*.5,box)-box*.5+eye;vec4 v=view*vec4(p,1.);gl_Position=viewProjection*vec4(p,1.);float d=max(.3,-v.z);gl_PointSize=clamp(size*(.4+k)/d,1.,22.);vA=(.25+.75*k)*smoothstep(.3,1.2,d)*smoothstep(box.x*.5,box.x*.3,d);}`,
   moteFragmentShader: `precision highp float;varying float vA;uniform vec3 col;uniform float alpha;void main(){vec2 q=gl_PointCoord-.5;float a=smoothstep(.5,.0,length(q));gl_FragColor=vec4(col,a*a*vA*alpha);}`,
   rayVertexShader: `precision highp float;attribute vec3 position;attribute vec2 uv;uniform mat4 world;uniform mat4 viewProjection;varying vec2 vU;varying vec3 vW;void main(){vU=uv;vec4 p=world*vec4(position,1.);vW=p.xyz;gl_Position=viewProjection*p;}`,
   rayFragmentShader: `precision highp float;varying vec2 vU;varying vec3 vW;uniform float time;uniform vec3 col;uniform float power;uniform vec3 eye;void main(){vec3 pn=normalize(cross(dFdx(vW),dFdy(vW)));float fa=smoothstep(.12,.6,abs(dot(pn,normalize(eye-vW))));float s=.55+.45*sin(vU.x*21.+time*.21)*sin(vU.x*47.-time*.13);float e=smoothstep(0.,.18,vU.x)*smoothstep(1.,.82,vU.x);float f=pow(1.-vU.y,1.5)*smoothstep(0.,.05,vU.y);float near=smoothstep(.4,2.5,distance(vW,eye));gl_FragColor=vec4(col,s*e*f*near*power*fa);}`,
-  haloVertexShader: `precision highp float;attribute vec3 position;attribute vec4 fa;uniform mat4 view;uniform mat4 projection;uniform vec4 wave;uniform vec2 px;varying float vA;varying vec2 vQ;void main(){vQ=position.xy;vec4 v=view*vec4(fa.xyz,1.);float w=smoothstep(0.,1.5,wave.w-distance(fa.xyz,wave.xyz));vA=w;v.xyz+=vec3(position.xy*fa.w*2.2,0.)+normalize(-v.xyz)*.12;gl_Position=projection*v;}`,
+  haloVertexShader: `precision highp float;attribute vec3 position;attribute vec4 fa;uniform mat4 view;uniform mat4 projection;uniform vec4 wave;uniform vec2 px;varying float vA;varying vec2 vQ;void main(){vQ=position.xy;vec4 v=view*vec4(fa.xyz,1.);float w=smoothstep(0.,1.5,wave.w-distance(fa.xyz,wave.xyz));vA=max(w,.42);v.xyz+=vec3(position.xy*fa.w*2.2,0.)+normalize(-v.xyz)*.12;gl_Position=projection*v;}`,
   haloFragmentShader: `precision highp float;varying float vA;varying vec2 vQ;uniform float power;void main(){float r=length(vQ);float a=exp(-r*r*5.)*(1.-smoothstep(.7,1.,r))+.6*exp(-r*r*45.);gl_FragColor=vec4(vec3(1.,.66,.33),a*vA*power);}`,
 });
 function fishMesh(scene: Scene) { // Spindelkörper mit Flossen
@@ -43,15 +51,17 @@ function fishMesh(scene: Scene) { // Spindelkörper mit Flossen
   const m = new Mesh('fisch', scene); const v = new VertexData(); v.positions = pos; v.indices = idx; const nn: number[] = []; VertexData.ComputeNormals(pos, idx, nn); v.normals = nn; v.applyToMesh(m); return m;
 }
 export class Ocean {
+  /** Für den Bodenspiegel: blendet alles unterhalb dieser Höhe aus. */
+  unten(y: number) { this.stadt?.setFloat('unten', y); }
   /** Hält den Grundriss x0, x1, z0, z1 von Pflanzen frei. */
   frei(a: number, b: number, c: number, d: number) { this.stadt?.setVector4('frei', new Vector4(a, b, c, d)); } private stadt?: ShaderMaterial;
-  mats: ShaderMaterial[] = []; meshes: AbstractMesh[] = []; glow = 0; cityWave: [number, number, number, number] = [0, 0, 0, 0]; signal: number | null = null; whale?: AbstractMesh; rayMat?: ShaderMaterial; halo?: ShaderMaterial;
-  constructor(private scene: Scene, private q: Q, private reduced: () => boolean) {
+  private linear = false; mats: ShaderMaterial[] = []; meshes: AbstractMesh[] = []; glow = 0; cityWave: [number, number, number, number] = [0, 0, 0, 0]; signal: number | null = null; whale?: AbstractMesh; rayMat?: ShaderMaterial; halo?: ShaderMaterial;
+  constructor(private scene: Scene, private q: Q, private reduced: () => boolean) { this.linear = q.post;
     const dome = new Mesh('dome', scene); const v = VertexData.CreateSphere({ diameter: 700, segments: 24, sideOrientation: Mesh.BACKSIDE }); v.applyToMesh(dome); dome.infiniteDistance = true; dome.material = this.mat('seaDome', ['position'], []); dome.isPickable = false; this.meshes.push(dome);
   }
-  mat(n: string, attrs: string[], extra: string[], opt: any = {}) { const m = new ShaderMaterial(n, this.scene, { vertex: n, fragment: n }, { attributes: attrs, uniforms: ['world', 'worldViewProjection', 'viewProjection', 'view', 'projection', 'eye', 'time', 'wave', 'glow', ...extra], ...opt }); m.backFaceCulling = false; this.mats.push(m); return m; }
+  mat(n: string, attrs: string[], extra: string[], opt: any = {}) { const m = new ShaderMaterial(n, this.scene, { vertex: n, fragment: n }, { attributes: attrs, uniforms: ['world', 'worldViewProjection', 'viewProjection', 'view', 'projection', 'eye', 'time', 'wave', 'glow', ...extra], defines: this.linear ? ['#define LINEAR'] : [], ...opt }); m.backFaceCulling = false; this.mats.push(m); return m; }
   async city(url = 'assets/city/city.glb') {
-    const r = await SceneLoader.ImportMeshAsync('', url, '', this.scene); const m = this.mat('city', ['position', 'normal', 'uv', 'color'], ['frei']); m.setVector4('frei', new Vector4(0, 0, 0, 0)); this.stadt = m;
+    const r = await SceneLoader.ImportMeshAsync('', url, '', this.scene); const m = this.mat('city', ['position', 'normal', 'uv', 'color'], ['frei', 'unten']); m.setFloat('unten', -1e4); m.setVector4('frei', new Vector4(0, 0, 0, 0)); this.stadt = m;
     for (const x of r.meshes) { x.isPickable = false; if (x.getTotalVertices()) { x.material = m; (x as Mesh).hasVertexAlpha = false; x.alwaysSelectAsActiveMesh = false; x.freezeWorldMatrix(); this.meshes.push(x); } }
   }
   fish(centers: number[][], sizes = [.5, .9]) {

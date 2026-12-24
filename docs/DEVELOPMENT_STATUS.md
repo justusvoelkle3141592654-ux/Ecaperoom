@@ -19,5 +19,6 @@ Einzelheiten: [ACCEPTANCE_MATRIX](ACCEPTANCE_MATRIX.md), [TEST_REPORT](TEST_REPO
 ## Weiterarbeiten
 
 1. `npm ci`, `npm test`, `npm run build`, `npm start`.
-2. Räume neu rechnen: `tools/blender/levelN.py` mit Blender (`bpy`), danach `node tools/optimize.mjs levelN`.
+2. Räume neu rechnen: `tools/blender/levelN.py` mit Blender (`bpy`), danach `node tools/optimize.mjs levelN`. Die Spiegelbilder `env0.hdr` und `env1.hdr` mischt `tools/env_mix.py` aus `tools/blender/env/`.
+   Böden: `tools/marmorboden.py` rechnet die Marmorfliesen, `tools/hallenboden.py` hat einmalig die Adern im Hallenboden ersetzt.
 3. Nach Änderungen an `shared/` immer `npm run docs`.

@@ -49,7 +49,7 @@ def run(name, build, amb=None, env_at=(0, 0, 2.2), previews=None):
     hidden = [o for o in objs['PART'] if o.name.startswith('lib_')]; vc = objs['VC']+[o for o in objs['PART'] if o not in hidden]; zweit = [o for o in vc if o.name.startswith('o5_f')]; erst = [o for o in vc if o.name.startswith('o5_r')]; haupt = [o for o in vc if o not in zweit]
     if '--nobake' not in sys.argv:
         for k in 'AB':
-            state(k); render_env(env_at, f'{out}/env{k}.hdr', 512, 64); T('env '+k)
+            state(k); render_env(env_at, f'{ROOT}/tools/blender/env/{name}{k}.hdr', 512, 64); T('env '+k)
             bake_materials(True); s.cycles.samples = samples; bake_lm(objs['LM'], size, f'{tmp}/lm{k}.npy'); T('Lightmap '+k); s.cycles.samples = 64; [setattr(o, 'hide_render', True) for o in zweit]; bake_vc(haupt, k)
             if zweit:       # Austauschstücke stehen am selben Platz und werden getrennt gebacken
                 for o in zweit: o.hide_render = False
@@ -57,6 +57,7 @@ def run(name, build, amb=None, env_at=(0, 0, 2.2), previews=None):
                 bake_vc(zweit, k)
                 for o in erst: o.hide_render = False
             [setattr(o, 'hide_render', True) for o in zweit]; bake_materials(False); T('Punktlicht '+k)
+        import subprocess; subprocess.run(['python3', f'{ROOT}/tools/env_mix.py'], check=True)      # Spiegelbilder env0/env1 des Spiels
         merge_vc(vc)
     for o in zweit: o.hide_render = False
     # bewegliche Bibliotheksteile: neutrales Licht

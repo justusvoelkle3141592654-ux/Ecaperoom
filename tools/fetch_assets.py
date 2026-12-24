@@ -7,7 +7,7 @@ C = os.path.join(ROOT, '.cache/ph'); A = os.path.join(ROOT, 'public/assets')
 TEX = """marble_01 granite_tile_03 rosewood_veneer1 lacquered_cherry_wood white_plaster_02 metal_plate_02
 blue_metal_plate green_metal_rust brown_leather velour_velvet old_wooden_floor_02 interior_tiles
 large_floor_tiles_02 seaworn_stone_tiles rust_coarse_01 floor_tiles_06 wood_table_worn long_white_tiles
-leafy_grass mossy_rock palm_tree_bark slate_floor_02 herringbone_parquet quatrefoil_jacquard_fabric marble_mosaic_tiles coral_ground_02 old_mosaic_floor marble_tiles rock_face_03""".split()
+leafy_grass mossy_rock palm_tree_bark slate_floor_02 herringbone_parquet quatrefoil_jacquard_fabric marble_mosaic_tiles coral_ground_02 old_mosaic_floor rock_face_03""".split()
 MODELS = """ArmChair_01 Sofa_01 Chandelier_02 Chandelier_03 lantern_chandelier_01 vintage_suitcase mantel_clock_01
 vintage_grandfather_clock_01 potted_plant_01 potted_plant_02 vintage_cabinet_01 vintage_wooden_drawer_01
 vintage_radio_transceiver bronze_whale_statue bronze_ray_statue hand_truck painted_wooden_bench brass_vase_01 WoodenTable_01

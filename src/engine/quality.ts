@@ -1,13 +1,13 @@
 import type { AbstractEngine } from '@babylonjs/core';
 export type Tier = 0 | 1 | 2 | 3 | 4;
 export const TIERS = ['Energiesparend', 'Niedrig', 'Mittel', 'Hoch', 'Ultra'];
-export interface Q { scale: number; normals: boolean; aniso: number; caustics: boolean; clearcoat: boolean; small: boolean; lite: boolean; post: boolean; ssao: boolean; msaa: number; fish: number; dust: number; rays: boolean; shadow: number; env: number; far: number; fps: number }
+export interface Q { scale: number; normals: boolean; aniso: number; caustics: boolean; clearcoat: boolean; small: boolean; lite: boolean; post: boolean; ssao: boolean; spiegel: number; msaa: number; fish: number; dust: number; rays: boolean; shadow: number; env: number; far: number; fps: number }
 export const QUALITY: Q[] = [
-  { scale: .6, normals: false, aniso: 1, caustics: false, clearcoat: false, small: true, lite: true, post: false, ssao: false, msaa: 1, fish: 60, dust: 0, rays: false, shadow: 0, env: 64, far: 160, fps: 30 },
-  { scale: .8, normals: false, aniso: 2, caustics: false, clearcoat: false, small: true, lite: true, post: true, ssao: false, msaa: 1, fish: 120, dust: 120, rays: true, shadow: 0, env: 128, far: 200, fps: 40 },
-  { scale: 1, normals: true, aniso: 4, caustics: true, clearcoat: false, small: true, lite: true, post: true, ssao: false, msaa: 2, fish: 260, dust: 260, rays: true, shadow: 512, env: 128, far: 260, fps: 55 },
-  { scale: 1.25, normals: true, aniso: 8, caustics: true, clearcoat: true, small: false, lite: false, post: true, ssao: false, msaa: 4, fish: 500, dust: 420, rays: true, shadow: 1024, env: 256, far: 320, fps: 55 },
-  { scale: 2, normals: true, aniso: 16, caustics: true, clearcoat: true, small: false, lite: false, post: true, ssao: true, msaa: 4, fish: 900, dust: 700, rays: true, shadow: 2048, env: 256, far: 400, fps: 55 },
+  { scale: .6, normals: false, aniso: 1, caustics: false, clearcoat: false, small: true, lite: true, post: false, ssao: false, spiegel: 0, msaa: 1, fish: 60, dust: 0, rays: false, shadow: 0, env: 64, far: 160, fps: 30 },
+  { scale: .8, normals: false, aniso: 2, caustics: false, clearcoat: false, small: true, lite: true, post: true, ssao: false, spiegel: 0, msaa: 1, fish: 120, dust: 120, rays: true, shadow: 0, env: 128, far: 200, fps: 40 },
+  { scale: 1, normals: true, aniso: 4, caustics: true, clearcoat: false, small: true, lite: true, post: true, ssao: false, spiegel: 0, msaa: 2, fish: 260, dust: 260, rays: true, shadow: 512, env: 128, far: 260, fps: 55 },
+  { scale: 1.25, normals: true, aniso: 8, caustics: true, clearcoat: true, small: false, lite: false, post: true, ssao: true, spiegel: 640, msaa: 4, fish: 500, dust: 420, rays: true, shadow: 1024, env: 256, far: 320, fps: 55 },
+  { scale: 2, normals: true, aniso: 16, caustics: true, clearcoat: true, small: false, lite: false, post: true, ssao: true, spiegel: 1080, msaa: 4, fish: 900, dust: 700, rays: true, shadow: 2048, env: 256, far: 400, fps: 55 },
 ];
 /** Kurzer Leistungstest: füllt den Bildschirm mit einem teuren Shader und misst echte GPU-Dauer über readPixels. */
 export function benchmark(): Tier {
