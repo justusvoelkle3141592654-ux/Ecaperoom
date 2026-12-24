@@ -180,7 +180,7 @@ def teleskop():
         collider(2.0, 2.0, 2.6); 
         # Beobachterstuhl und Kiste
         with at(.1, -1.75, 0, rz=160): prop('ArmChair_01', 0, 0, 0, 0, .85, 3600)
-        with part('it_linsenglas', .1, -1.8, .52, rx=0): linsenglas()
+        with part('it_okularglas', .1, -1.8, .52, rx=0): linsenglas()
         with part('sec_s4_kiste', 1.35, -1.35, 0, rz=24):
             box(.5, .36, .24, 0, 0, 0, 'woodfloor', .01); [box(.52, .02, .05, 0, sy*.18, z, 'darkwood', .003) for sy in (-1, 1) for z in (.03, .16)]; [box(.07, .17, .003, sx*.08, 0, .24, 'black', 0) for sx in (-1, 1)]
         view('nah_kiste', 'Beobachterplatz', (1.0, -3.3, 1.5), (.7, -1.4, .3)); lamp(.4, -1.6, 2.3, 46, GOLD, .1, .5); lathe([(0, 0), (.03, .02), (.045, .07), (.03, .12), (0, .13)], .4, -1.6, 2.2, 'bulb', 14)
