@@ -28,7 +28,8 @@ export class Player {
     const h = Math.hypot(v.x, v.z); this.step += h * dt; if (on && h > .5 && this.step > 1.45) { this.step = 0; this.onStep?.(); } this.bob = Scalar.Lerp(this.bob, on ? h : 0, Math.min(1, dt * 6)); const ny = p.y - .88; this.feet.x = p.x; this.feet.z = p.z; this.feet.y = Math.abs(ny - this.feet.y) > .6 ? ny : Scalar.Lerp(this.feet.y, ny, Math.min(1, dt * 14)); this.place();
   }
   private place() { const b = settings.headBob && !settings.reduceMotion && settings.moveMode === 'free' ? Math.sin(this.step / 1.45 * Math.PI * 2) * .016 * Math.min(1, this.bob / 2.5) : 0; this.cam.position.set(this.feet.x, this.feet.y + this.eyeH + b, this.feet.z); this.rot(); }
-  private rot() { const q = this.forward(); this.cam.setTarget(this.cam.position.add(q)); }
+  /** setTarget verschiebt die Kamera um 1 mm, wenn Ziel und Kamera dasselbe z haben. Ohne Zurücksetzen wandert der Blick quer zum Raum jedes Bild weiter. */
+  private rot() { const c = this.cam, z = c.position.z; c.setTarget(c.position.add(this.forward().scale(100))); c.position.z = z; }
   forward() { const c = Math.cos(this.pitch); return new Vector3(Math.sin(this.yaw) * c, Math.sin(this.pitch), -Math.cos(this.yaw) * c); }
 }
 void Quaternion;
