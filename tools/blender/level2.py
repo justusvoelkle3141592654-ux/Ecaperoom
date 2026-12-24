@@ -261,6 +261,7 @@ def wettermaschine():
             x = -.9+k*.6; hebel(f'g6__wetter__{k}', x, -.17, .72, .3, ('ivory', 'blue_paint', 'gold', 'green_paint')[k]); canvas(f'g6_l{k}', .42, .11, x, .305, 1.18)
         taste('g6__leer', 1.26, .3, 1.18, .035, zeichen='o'); collider(3.9, .9, 2.4, 0, .25, 0)
         prop('side_table_01', -2.4, -.5, 0, 10); dokument('wetterbuch', -2.4, -.5, .69, 12, True, .24, .32); view('g6', 'Wettermaschine', (0, -2.35, 1.75), (0, .3, 1.42)); view('nah_kies', 'Kiesbett', (2.6, -1.9, 1.5), (2.75, -.3, .1))
+        # Lage im Spiel: src/levels/level2.ts kiesbett()
         with part('it_linsenglas', 2.7, -.25, .09, rx=70): lathe([(0, -.012), (.05, -.007), (.07, 0), (.05, .007), (0, .012)], mat='glas_farbe', n=24, axis='y')
         with group('VC', 'pflanzen'):
             for _ in range(70): fels(2.7+u(-.45, .45), -.2+u(-.4, .4), .02, *[u(.025, .06) for _ in range(3)], sub=1)

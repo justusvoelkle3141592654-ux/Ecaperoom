@@ -9,7 +9,7 @@ export class Level3 extends Basis {
   constructor(w: any, h: any) { super(w, h, 3, 'k8'); this.ende = 21; this.fertigText = 'Der rechte Flügel der Orgel ist im Boden verschwunden. Dahinter steht ein Tor voller Sterne.'; this.zu = 'Dieses Tor öffnet sich erst nach dem Konzert.'; this.hinweis = { s3_platz: 'Kleines Kissen', s3_souffleur: 'Halbrunde Haube aus Messing', s3_spiegel: 'Hutschachtel' }; }
   start() { return { x: 0, z: 13.5, yaw: 0 }; }
   schritt(p: Vector3) { return p.y > .5 ? 'step_wood' : p.x < -9.9 ? 'step_wood' : p.z > 10 ? 'step_marble' : Math.abs(p.x) < .8 ? 'step_carpet' : 'step_wood'; }
-  aufbau() {
+  aufbau() { this.griff('bt_k6__los', .32);
     const w = this.w, o = w.ocean, sc = w.scene; w.daempfe(/^(marble|porcelain|ivory|marmorfliesen)\|/, .62); o.motes(Math.round(w.q.dust * .6), [16, 9, 16], [1, .85, .6], .1, 4); o.fish([[0, 17, 3, 9], [-6, 21, 8, 12], [8, 24, -4, 10]], [.4, .9]);
     for (const m of w.scene.materials as any[]) { if (/^damast\|/.test(m.name)) m.albedoColor = new Color3(.62, 2.1, .5); if (/^damast_blau\|/.test(m.name)) m.albedoColor = m.albedoColor.multiply(new Color3(.9, 1.6, .5)); if (/^parkett\|VC/.test(m.name)) { m.clearCoat.intensity = .06; m.clearCoat.roughness = .4; } }
     for (let i = 0; i < 4; i++) { const a = i * 1.57 + .4; o.ray(V(Math.sin(a) * 2.6, 12.6, 2.6 + Math.cos(a) * 2.6), V(Math.sin(a + .5) * 3.4, .1, 2.6 + Math.cos(a + .5) * 3.6), .5, 1.5, 0); }

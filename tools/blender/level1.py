@@ -768,6 +768,7 @@ def pickups():
     with at(0, 3.35, 0): pass
     paper('dienstvorschrift', .22, .3, -4.95+.35, 13.05, .99+.0, 5) if False else None
     with at(3.6, 14.93, 1.7, rz=0): paper('dienstvorschrift', .3, .42, 0, -.012, -.9+.3, 0, lay=False)
+    # Lage im Spiel von Plakette und Protokoll: src/levels/level1.ts build()
     with part('sec_whale', 0, -8.36, .24, rx=0): lathe([(0, -.012), (.05, -.01), (.06, 0)], mat='brass', axis='y', n=28)
 
 def build():

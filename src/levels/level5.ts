@@ -10,7 +10,7 @@ export class Level5 extends Basis {
   start() { return { x: 0, z: 12.3, yaw: 0 }; }
   schritt(p: Vector3) { return p.x > 9.4 ? (p.x < 17.4 && p.x > 11.2 && p.x < 15.6 && Math.abs(p.z) < 1.5 ? 'step_carpet' : 'step_wood') : p.z > 9 && Math.abs(p.x) < .65 ? 'step_carpet' : 'step_marble'; }
   aufbau() {
-    const w = this.w, o = w.ocean, sc = w.scene; w.daempfe(/^(marble|porcelain|ivory|marmorfliesen|plaster)\|/, .66); o.frei(9, 23.4, -5, 5); o.motes(Math.round(w.q.dust * .5), [16, 11, 16], [.7, .95, 1], .1, 4); o.fish([[0, 24, 0, 9], [-26, 4, 6, 9], [-24, 9, -10, 7], [10, 26, -6, 8]], [.4, .9]); for (let i = 0; i < 6; i++) { const a = i * 1.05; o.ray(V(Math.sin(a) * 4.5, 17.6, Math.cos(a) * 4.5), V(Math.sin(a + .3) * 5.5, .1, Math.cos(a + .3) * 5.5), .5, 1.6, 0); }
+    const w = this.w, o = w.ocean, sc = w.scene; /* vor die Regale gehängt, dahinter wären sie verdeckt */ w.setz('doc_kalender', 10.47, 1.78, -3.94); w.setz('doc_chroniknotiz', 10.47, 1.7, 3.94); w.daempfe(/^(marble|porcelain|ivory|marmorfliesen|plaster)\|/, .66); o.frei(9, 23.4, -5, 5); o.motes(Math.round(w.q.dust * .5), [16, 11, 16], [.7, .95, 1], .1, 4); o.fish([[0, 24, 0, 9], [-26, 4, 6, 9], [-24, 9, -10, 7], [10, 26, -6, 8]], [.4, .9]); for (let i = 0; i < 6; i++) { const a = i * 1.05; o.ray(V(Math.sin(a) * 4.5, 17.6, Math.cos(a) * 4.5), V(Math.sin(a + .3) * 5.5, .1, Math.cos(a + .3) * 5.5), .5, 1.6, 0); }
     void audio.ambience([{ f: 'kern', v: .9, pos: { x: 0, y: 2, z: 0 } }, { f: 'sea', v: .1 }]);
     const kn = w.node('kern') as any; const ms = [kn, ...(kn?.getChildMeshes?.() ?? [])].filter((x: any) => x.material); for (const m of ms) if (!this.kristall.includes(m.material)) this.kristall.push(m.material);
     // Wasser im Becken und in den Kanälen

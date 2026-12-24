@@ -61,6 +61,9 @@ export class World {
   node(n: string) { return this.nodes.get(n); }
   rot(n: string, axis: Vector3, a: number, k = 8, snap = false) { const node = this.nodes.get(n); if (!node) return; let r = this.rots.get(n); if (!r) { r = { n: node, q0: (node.rotationQuaternion ?? Quaternion.FromEulerVector(node.rotation)).clone(), axis, cur: a, to: a, k }; this.rots.set(n, r); snap = true; } r.axis = axis; r.to = a; r.k = k; if (snap) r.cur = a; this.applyRot(r); }
   private applyRot(r: Anim) { r.n.rotationQuaternion = r.q0.multiply(Quaternion.RotationAxis(r.axis, r.cur)); }
+  setz(n: string, x: number, y: number, z: number) { this.nodes.get(n)?.setAbsolutePosition(new Vector3(x, y, z)); }
+  /** Setzt ein Fundstück auf eine Höhe. Nötig, wo die Möbel höher sind, als die gerechnete Szene annahm. */
+  hoehe(n: string, y: number) { const k = this.nodes.get(n); if (!k) return; const p = k.getAbsolutePosition().clone(); p.y = y; k.setAbsolutePosition(p); }
   move(n: string, d: Vector3, k = 8, snap = false) { const node = this.nodes.get(n); if (!node) return; let r = this.movs.get(n); if (!r) { r = { n: node, p0: node.position.clone(), cur: d.clone(), to: d, k }; this.movs.set(n, r); snap = true; } r.to = d; r.k = k; if (snap) { r.cur = d.clone(); r.n.position = r.p0.add(r.cur); } }
   show(n: string, on: boolean) { this.nodes.get(n)?.setEnabled(on); }
   canvas(n: string, w: number, h: number, key: string, draw: (g: C2, w: number, h: number) => void, emissive = .1, round = false) {
